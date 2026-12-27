@@ -1,26 +1,29 @@
-<a href="https://cleanmeter.app"><img width="100%" src="https://github.com/user-attachments/assets/dd41db59-e6d0-4eb8-aff0-c79590401de3" alt="Payload headless CMS Admin panel built with React" /></a>
+<a href="https://github.com/Danil0v3s/CleanMeter"><img width="100%" src="https://github.com/user-attachments/assets/dd41db59-e6d0-4eb8-aff0-c79590401de3" alt="CleanMeter — original project header banner" /></a>
 <br />
 <br />
+
+# HTG Monitor
+
+> [!NOTE]
+> **Fork notice:** **HTG Monitor** is a fork of [CleanMeter](https://github.com/Danil0v3s/CleanMeter) by **Danilo Lemes ([Danil0v3s](https://github.com/Danil0v3s))**, based on upstream commit `a8d031a`.
+> All credit for the original application goes to Danilo Lemes and the upstream contributors (design by [Mars](https://www.instagram.com/mars.designs)) — see [NOTICE](NOTICE) for full attribution.
+> HTG Monitor is maintained by **HTG Huzaifa** ([github.com/htghuzaifa](https://github.com/htghuzaifa)) / **HTG Interactive**.
+> The original project is licensed GPL-3.0 (preserved in [LICENSE.GPL-3.0](LICENSE.GPL-3.0)); this fork is distributed as a combined work under **AGPL-3.0** (see [LICENSE](LICENSE)), per GPL-3.0 §13.
 
 <p align="left">
-  <a href="https://github.com/Danil0v3s/CleanMeter/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/Danil0v3s/CleanMeter/build.yml?style=flat-square"></a>
+  <a href="https://github.com/htghuzaifa/HTG-Monitor/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/badge/build-GitHub%20Actions-2088ff?logo=github"></a>
   &nbsp;
-  <a href="https://discord.gg/phqwe89cvE"><img alt="Discord" src="https://img.shields.io/discord/1297574228698337405?label=Discord&color=7289da&style=flat-square" /></a>
+  <a href="https://github.com/htghuzaifa/HTG-Monitor/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/badge/release-latest-blue?logo=github"></a>
   &nbsp;
-  <a href="https://github.com/Danil0v3s/CleanMeter/graphs/contributors"><img alt="npm" src="https://img.shields.io/github/contributors-anon/Danil0v3s/CleanMeter?color=yellow&style=flat-square"/></a>
-  &nbsp;
-  <a href="https://github.com/Danil0v3s/CleanMeter/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Danil0v3s/CleanMeter"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0 (fork) — original code GPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0%20(fork)%20%2F%20GPL--3.0%20(original)-blue"></a>
 </p>
 <hr/>
-<h4>
-<a target="_blank" href="https://ko-fi.com/danil0v3s" rel="dofollow"><strong>Donate via ko-fi</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://www.paypal.com/donate/?hosted_button_id=W2GU6AHGQUND8" rel="dofollow"><strong>Donate via PayPal</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://www.instagram.com/mars.designs" rel="dofollow"><strong>Follow our Designer</strong></a>
-</h4>
-<hr/>
 
-> [!IMPORTANT]  
-> 🎉 <strong>We've released 1.0!</strong> Star this repo or keep an eye on it to follow along.
+> [!IMPORTANT]
+> **Want to support the original author?** HTG Monitor exists because of [CleanMeter](https://github.com/Danil0v3s/CleanMeter) — please consider supporting Danilo Lemes:
+> [ko-fi](https://ko-fi.com/danil0v3s) · [PayPal](https://www.paypal.com/donate/?hosted_button_id=W2GU6AHGQUND8) · [Follow the original designer Mars](https://www.instagram.com/mars.designs)
 
-CleanMeter is the first gamer oriented clean statistics tracker, no fuss no muss, dead simple setup and good looking visuals.
+HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, no fuss no muss, dead simple setup and good looking visuals.
 
 ### Benefits over traditional performance trackers
 - This looks good
@@ -30,3 +33,12 @@ CleanMeter is the first gamer oriented clean statistics tracker, no fuss no muss
 ### Current Limitations
 - Doesn't work with exclusive fullscreen
 - Given our mission is to look _good_ and _clean_ at the same time, we might hold on to release new features because we need time to think how to accommodate our UI. We can't just enable every possible sensor, sorry.
+
+### Credits
+- **Original application: CleanMeter** by Danilo Lemes ([Danil0v3s](https://github.com/Danil0v3s)) and upstream contributors — design by [Mars](https://www.instagram.com/mars.designs)
+- **HTG Monitor fork**: created and maintained by **HTG Huzaifa** — **HTG Interactive**
+
+### License & Attribution
+- HTG Monitor (this fork) is distributed under **AGPL-3.0** ([LICENSE](LICENSE), full text in [LICENSE.AGPL-3.0](LICENSE.AGPL-3.0)).
+- The original CleanMeter code by Danilo Lemes (Danil0v3s) and upstream contributors remains GPL-3.0 — verbatim text preserved in [LICENSE.GPL-3.0](LICENSE.GPL-3.0); attribution details in [NOTICE](NOTICE).
+- Bundled third-party components (LibreHardwareMonitorLib, PresentMon, JNativeHook and others) keep their own licenses — see [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES/](THIRD_PARTY_LICENSES/).

@@ -1,0 +1,102 @@
+NOTICE — HTG Monitor (AGPL-3.0 fork of CleanMeter)
+====================================================
+
+HTG Monitor is a fork of CleanMeter, originally created and developed by
+Danilo Lemes (GitHub: Danil0v3s, https://github.com/Danil0v3s).
+
+CREDITS (IN ORDER)
+-------------------
+  Original application: CleanMeter
+      Author: Danilo Lemes (https://github.com/Danil0v3s)
+      Repository: https://github.com/Danil0v3s/CleanMeter
+      Website: https://cleanmeter.app
+      Design: Mars (https://www.instagram.com/mars.designs)
+      Upstream commit this fork is based on:
+          a8d031a3de155faeaebb63dfe2b550ca745b1e22 (v1.1.0 line)
+      Upstream license: GNU General Public License v3.0 (GPL-3.0)
+
+  This fork: HTG Monitor
+      Fork creator / maintainer: HTG Huzaifa
+      Company: HTG Interactive
+      Renamed and modified from CleanMeter per GPL-3.0 Section 5(a)
+      (modified versions must carry prominent notices that they were
+      modified, with dates) and Section 7(c) (origin must not be
+      misrepresented). All original authorship and copyright notices
+      are preserved.
+
+CONTRIBUTORS TO THE UPSTREAM CODE (from git history)
+----------------------------------------------------
+  Danilo Lemes (Danil0v3s) — 144 commits, 2024-10-19 .. 2025-08-17
+  turkenm                     — 3 commits
+  呵呵です                     — 1 commit
+
+LICENSING OF HTG MONITOR
+------------------------
+  HTG Monitor (the combined work in this repository) is distributed
+  under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
+  See LICENSE (which contains the full AGPL-3.0 text) and
+  LICENSE.AGPL-3.0.
+
+  The original CleanMeter code, authored by Danilo Lemes and
+  contributors, remains licensed under GPL-3.0. Its verbatim license
+  text is preserved in LICENSE.GPL-3.0, as required by GPL-3.0
+  Section 5 (preservation of notices) and Section 6 (conveying
+  covered works).
+
+  This relicensing of the combined work is done in accordance with
+  GPL-3.0 Section 13, which grants a special exception allowing GPLv3
+  works to be combined with AGPLv3 works and the combined work to be
+  conveyed under the terms of the AGPL-3.0.
+
+  All copyright in the original code remains with its original authors.
+  No original author endorsement of HTG Monitor is implied.
+
+BUNDLED / DEPENDENT THIRD-PARTY COMPONENTS
+------------------------------------------
+  LibreHardwareMonitorLib (https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+      License: Mozilla Public License 2.0 (MPL-2.0)
+
+  Intel PresentMon (https://github.com/GameTechDev/PresentMon)
+      Binary "presentmon/presentmon.exe" bundled from this project.
+      License: MIT — full text preserved in THIRD_PARTY_LICENSES/PRESENTMON-LICENSE.txt
+
+  HWiNFO64 (https://www.hwinfo.com)
+      Third-party freeware utility detected at runtime / managed by the app;
+      it is NOT distributed inside this source repository. Its own license
+      terms (proprietary freeware, © REALiX) apply to that executable.
+
+  JNativeHook (https://github.com/kwhat/jnativehook) — com.github.kwhat:jnativehook
+      License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+
+  JetBrains Compose Multiplatform / Material (org.jetbrains.compose.*)
+      License: Apache-2.0
+
+  Kotlin, kotlinx.serialization, kotlinx.coroutines, kotlinx-collections-immutable
+  (JetBrains) — License: Apache-2.0
+
+  Ktor (io.ktor:*) — JetBrains — License: Apache-2.0
+
+  Java Native Access — JNA (net.java.dev.jna:jna-platform) — License: Apache-2.0 /
+      LGPL-2.1 dual (upstream offers Apache-2.0)
+
+  semver-helpers (io.github.z4kn4fein:semver) — License: MIT
+
+  Haze (dev.chrisbanes.haze) — License: Apache-2.0
+
+  Serilog and Microsoft.Extensions.* (in the .NET HardwareMonitor service)
+      Licenses: Apache-2.0 (Serilog) / MIT (Microsoft.Extensions)
+
+Each third-party component remains under its own license; nothing in this
+fork's AGPL-3.0 licensing overrides or replaces those licenses.
+
+HTG MONITOR MAINTAINERS
+-----------------------
+  Fork:      HTG Monitor by HTG Interactive
+  Creator:   HTG Huzaifa
+  Company:   HTG Interactive
+  Changes introduced by HTG Interactive (rename, branding, modifications)
+  are Copyright (C) 2026 HTG Interactive / HTG Huzaifa and are licensed
+  under AGPL-3.0 as part of this combined work.
+
+  If you like HTG Monitor, please also support the original author of
+  CleanMeter: https://ko-fi.com/danil0v3s
