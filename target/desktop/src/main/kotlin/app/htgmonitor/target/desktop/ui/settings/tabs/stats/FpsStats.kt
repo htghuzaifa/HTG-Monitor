@@ -16,6 +16,8 @@ import app.htgmonitor.target.desktop.ui.settings.SensorType
 @Composable
 internal fun FpsStats(
     availableOptions: List<CheckboxSectionOption>,
+    onePercentLowEnabled: Boolean,
+    onOnePercentLowToggle: (Boolean) -> Unit,
     onSectionSwitchToggle: (SectionType, Boolean) -> Unit,
     onOptionsToggle: (CheckboxSectionOption) -> Unit,
     onFpsApplicationSelect: (String) -> Unit,
@@ -35,6 +37,12 @@ internal fun FpsStats(
                         checked = option.isSelected,
                     )
                 }
+                CheckboxWithLabel(
+                    label = "1% low FPS",
+                    enabled = true,
+                    onCheckedChange = { onOnePercentLowToggle(!onePercentLowEnabled) },
+                    checked = onePercentLowEnabled,
+                )
                 val presentMonApps = getPresentMonApps()
                 if (presentMonApps.isNotEmpty()) {
                     DropdownMenu(

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,7 +20,9 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
 import app.htgmonitor.target.desktop.model.OverlaySettings
@@ -44,34 +47,41 @@ fun OverlayUi(
         return
     }
 
-    if (overlaySettings.isHorizontal) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxHeight()
-                .background(Color.Black.copy(alpha = 0.36f), CircleShape)
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Content(
-                data,
-                overlaySettings = overlaySettings,
-            )
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .background(Color.Black.copy(alpha = 0.36f), RoundedCornerShape(12.dp))
-                .padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top,
-        ) {
-            Content(
-                data,
-                overlaySettings = overlaySettings,
-            )
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * overlaySettings.fontScale)
+    ) {
+        when {
+            overlaySettings.isCompact -> CompactOverlay(data, overlaySettings)
+
+            overlaySettings.isHorizontal -> Row(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxHeight()
+                    .background(Color.Black.copy(alpha = 0.36f), CircleShape)
+                    .padding(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Content(
+                    data,
+                    overlaySettings = overlaySettings,
+                )
+            }
+
+            else -> Column(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .background(Color.Black.copy(alpha = 0.36f), RoundedCornerShape(12.dp))
+                    .padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Top,
+            ) {
+                Content(
+                    data,
+                    overlaySettings = overlaySettings,
+                )
+            }
         }
     }
 }

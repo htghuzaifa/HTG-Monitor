@@ -28,8 +28,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.htgmonitor.core.common.hardwaremonitor.FPS1Low
+import app.htgmonitor.core.common.hardwaremonitor.FPSAverage
 import app.htgmonitor.core.common.hardwaremonitor.FPS
 import app.htgmonitor.core.common.hardwaremonitor.Frametime
+import app.htgmonitor.core.common.hardwaremonitor.FrametimeAverage
 import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.target.desktop.model.OverlaySettings
@@ -46,20 +49,30 @@ internal fun FpsSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                 isHorizontal = true,
             ) {
                 if (overlaySettings.sensors.framerate.isEnabled) {
-                    Text(
-                        text = "${data.FPS}",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        lineHeight = 0.sp,
-                        fontWeight = FontWeight.Normal,
-                        modifier = Modifier.width(50.dp)
-                    )
+                    Column(modifier = Modifier.width(50.dp)) {
+                        Text(
+                            text = "${data.FPSAverage}",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            lineHeight = 0.sp,
+                            fontWeight = FontWeight.Normal,
+                        )
+                        if (overlaySettings.sensors.framerate.onePercentLow && data.FPS1Low > 0) {
+                            Text(
+                                text = "1% ${data.FPS1Low}",
+                                color = LocalColorScheme.current.text.inverseSubtler,
+                                fontSize = 9.sp,
+                                lineHeight = 0.sp,
+                                fontWeight = FontWeight.Normal,
+                            )
+                        }
+                    }
                 }
 
                 if (overlaySettings.sensors.frametime.isEnabled) {
                     FrametimeGraph(data, true)
                     Text(
-                        text = "${String.format("%02.01f", data.Frametime, Locale.US)} ms",
+                        text = "${String.format("%02.01f", data.FrametimeAverage, Locale.US)} ms",
                         color = Color.White,
                         fontSize = 12.sp,
                         lineHeight = 0.sp,
@@ -93,19 +106,29 @@ internal fun FpsSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         if (overlaySettings.sensors.framerate.isEnabled) {
-                            Text(
-                                text = "${data.FPS}",
-                                color = Color.White,
-                                fontSize = 16.sp,
-                                lineHeight = 0.sp,
-                                fontWeight = FontWeight.Normal,
-                                modifier = Modifier.width(50.dp)
-                            )
+                            Column(modifier = Modifier.width(50.dp)) {
+                                Text(
+                                    text = "${data.FPSAverage}",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    lineHeight = 0.sp,
+                                    fontWeight = FontWeight.Normal,
+                                )
+                                if (overlaySettings.sensors.framerate.onePercentLow && data.FPS1Low > 0) {
+                                    Text(
+                                        text = "1% ${data.FPS1Low}",
+                                        color = LocalColorScheme.current.text.inverseSubtler,
+                                        fontSize = 9.sp,
+                                        lineHeight = 0.sp,
+                                        fontWeight = FontWeight.Normal,
+                                    )
+                                }
+                            }
                         }
 
                         if (overlaySettings.sensors.frametime.isEnabled) {
                             Text(
-                                text = "${String.format("%02.01f", data.Frametime, Locale.US)} ms",
+                                text = "${String.format("%02.01f", data.FrametimeAverage, Locale.US)} ms",
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 lineHeight = 0.sp,
@@ -140,10 +163,11 @@ private fun FrametimeGraph(data: HardwareMonitorData, isHorizontal: Boolean) {
     }
 
     LaunchedEffect(data) {
-        if (data.Frametime > largestFrametime.floatValue) {
-            largestFrametime.floatValue = data.Frametime
+        val frametime = data.FrametimeAverage
+        if (frametime > largestFrametime.floatValue) {
+            largestFrametime.floatValue = frametime
         }
-        frametimePoints.add(1f - (data.Frametime / largestFrametime.floatValue))
+        frametimePoints.add(1f - (frametime / largestFrametime.floatValue))
         if (frametimePoints.size > listSize) frametimePoints.removeFirst()
     }
 

@@ -33,6 +33,7 @@ fun StatsUi(
     onSectionSwitchToggle: (SectionType, Boolean) -> Unit,
     onCustomSensorSelect: (SensorType, String) -> Unit,
     onFpsApplicationSelect: (String) -> Unit,
+    onOnePercentLowToggle: (Boolean) -> Unit,
     getCpuSensorReadings: () -> List<HardwareMonitorData.Sensor>,
     getGpuSensorReadings: () -> List<HardwareMonitorData.Sensor>,
     getNetworkSensorReadings: () -> List<HardwareMonitorData.Sensor>,
@@ -50,6 +51,8 @@ fun StatsUi(
 
     FpsStats(
         availableOptions = availableOptions,
+        onePercentLowEnabled = overlaySettings.sensors.framerate.onePercentLow,
+        onOnePercentLowToggle = onOnePercentLowToggle,
         onSectionSwitchToggle = onSectionSwitchToggle,
         onOptionsToggle = onOptionsToggle,
         onFpsApplicationSelect = onFpsApplicationSelect,

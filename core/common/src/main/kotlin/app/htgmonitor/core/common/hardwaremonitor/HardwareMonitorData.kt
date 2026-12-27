@@ -90,6 +90,15 @@ val HardwareMonitorData.FPS: Int
 val HardwareMonitorData.Frametime: Float
     get() = (getReading("/presentmon/frametime")?.Value ?: 0f).coerceAtLeast(0f)
 
+val HardwareMonitorData.FPSAverage: Int
+    get() = getReading("/presentmon/fps_avg")?.Value?.toInt() ?: FPS
+
+val HardwareMonitorData.FPS1Low: Int
+    get() = getReading("/presentmon/fps_1low")?.Value?.toInt() ?: 0
+
+val HardwareMonitorData.FrametimeAverage: Float
+    get() = getReading("/presentmon/frametime_avg")?.Value?.coerceAtLeast(0f) ?: Frametime
+
 val HardwareMonitorData.RamUsage: Float
     get() = Sensors.firstOrNull { it.Name == "Memory Used" }?.Value?.coerceAtLeast(1f) ?: 1f
 

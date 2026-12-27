@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 data class OverlaySettings(
     val isDarkTheme: Boolean = false,
     val isHorizontal: Boolean = true,
+    val isCompact: Boolean = false,
     val positionIndex: Int = 0,
     val selectedDisplayIndex: Int = 0,
     val netGraph: Boolean = false,
@@ -16,6 +17,7 @@ data class OverlaySettings(
     val positionY: Int = 0,
     val isPositionLocked: Boolean = true,
     val opacity: Float = 1f,
+    val fontScale: Float = 1f,
     val pollingRate: Long = 500,
     val isLoggingEnabled: Boolean = false,
     val fullscreenFix: Boolean = true,
@@ -73,7 +75,8 @@ data class OverlaySettings(
         @Immutable
         data class Framerate(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = ""
+            override val customReadingId: String = "",
+            val onePercentLow: Boolean = true,
         ) : Sensor()
 
         @Serializable

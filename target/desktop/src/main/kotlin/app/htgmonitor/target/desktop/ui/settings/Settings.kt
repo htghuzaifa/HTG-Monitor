@@ -202,6 +202,9 @@ private fun TabContent(
             onFpsApplicationSelect = {
                 viewModel.onEvent(SettingsEvent.FpsApplicationSelect(it))
             },
+            onOnePercentLowToggle = {
+                viewModel.onEvent(SettingsEvent.OnePercentLowToggle(it))
+            },
             getCpuSensorReadings = { settingsState.hardwareData?.cpuReadings() ?: emptyList() },
             getGpuSensorReadings = { settingsState.hardwareData?.gpuReadings() ?: emptyList() },
             getNetworkSensorReadings = { settingsState.hardwareData?.networkReadings() ?: emptyList() },
@@ -243,6 +246,8 @@ private fun TabContent(
                 )
             },
             onLayoutChange = { viewModel.onEvent(SettingsEvent.OverlayOrientationSelect(it)) },
+            onCompactChange = { viewModel.onEvent(SettingsEvent.OverlayCompactSelect(it)) },
+            onFontScaleChange = { viewModel.onEvent(SettingsEvent.OverlayFontScaleChange(it)) },
             onOpacityChange = { viewModel.onEvent(SettingsEvent.OverlayOpacityChange(it)) },
             onGraphTypeChange = { viewModel.onEvent(SettingsEvent.OverlayGraphChange(it)) },
             onOverlayCustomPositionEnable = { viewModel.onEvent(SettingsEvent.OverlayCustomPositionEnable(it)) },

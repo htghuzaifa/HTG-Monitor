@@ -56,7 +56,11 @@ fun ApplicationScope.OverlayWindow(
     }
 
     val overlayWindowState = rememberWindowState().apply {
-        size = if (overlayState.overlaySettings!!.isHorizontal) DpSize(1280.dp, 80.dp) else DpSize(350.dp, 1280.dp)
+        size = when {
+            overlayState.overlaySettings!!.isCompact -> DpSize(560.dp, 64.dp)
+            overlayState.overlaySettings!!.isHorizontal -> DpSize(1280.dp, 80.dp)
+            else -> DpSize(350.dp, 1280.dp)
+        }
         placement = WindowPlacement.Floating
     }
 

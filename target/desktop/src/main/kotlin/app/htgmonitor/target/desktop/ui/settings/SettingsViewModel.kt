@@ -55,6 +55,9 @@ sealed class SettingsEvent {
     data class OverlayCustomPositionSelect(val offset: IntOffset, val isPositionLocked: Boolean) : SettingsEvent()
     data class OverlayCustomPositionEnable(val isEnabled: Boolean) : SettingsEvent()
     data class OverlayOrientationSelect(val isHorizontal: Boolean) : SettingsEvent()
+    data class OverlayCompactSelect(val isCompact: Boolean) : SettingsEvent()
+    data class OverlayFontScaleChange(val fontScale: Float) : SettingsEvent()
+    data class OnePercentLowToggle(val isEnabled: Boolean) : SettingsEvent()
     data class OverlayOpacityChange(val opacity: Float) : SettingsEvent()
     data class OverlayGraphChange(val progressType: OverlaySettings.ProgressType) : SettingsEvent()
     data class DarkThemeToggle(val isEnabled: Boolean) : SettingsEvent()
@@ -206,6 +209,9 @@ class SettingsViewModel : ViewModel() {
             is SettingsEvent.OverlayCustomPositionSelect -> onOverlayCustomPositionSelect(event.offset, event.isPositionLocked, this)
             is SettingsEvent.OverlayCustomPositionEnable -> onOverlayCustomPositionEnable(event.isEnabled, this)
             is SettingsEvent.OverlayOrientationSelect -> onOverlayOrientationSelect(event.isHorizontal, this)
+            is SettingsEvent.OverlayCompactSelect -> onOverlayCompactSelect(event.isCompact, this)
+            is SettingsEvent.OverlayFontScaleChange -> onOverlayFontScaleChange(event.fontScale, this)
+            is SettingsEvent.OnePercentLowToggle -> onOnePercentLowToggle(event.isEnabled, this)
             is SettingsEvent.OverlayOpacityChange -> onOverlayOpacityChange(event.opacity, this)
             is SettingsEvent.OverlayGraphChange -> onOverlayGraphChange(event.progressType, this)
             is SettingsEvent.DarkThemeToggle -> onDarkModeToggle(event.isEnabled, this)
@@ -368,10 +374,35 @@ class SettingsViewModel : ViewModel() {
         with(settingsState) {
             val newSettings = overlaySettings?.copy(
                 isHorizontal = isHorizontal,
+                isCompact = false,
             )
 
             OverlaySettingsRepository.setOverlaySettings(newSettings)
         }
+    }
+
+    private fun onOverlayCompactSelect(isCompact: Boolean, settingsState: SettingsState) {
+        if (settingsState.overlaySettings == null) return
+        val newSettings = settingsState.overlaySettings.copy(isCompact = isCompact)
+        OverlaySettingsRepository.setOverlaySettings(newSettings)
+    }
+
+    private fun onOverlayFontScaleChange(fontScale: Float, settingsState: SettingsState) {
+        if (settingsState.overlaySettings == null) return
+        val newSettings = settingsState.overlaySettings.copy(fontScale = fontScale)
+        OverlaySettingsRepository.setOverlaySettings(newSettings)
+    }
+
+    private fun onOnePercentLowToggle(enabled: Boolean, settingsState: SettingsState) {
+        if (settingsState.overlaySettings == null) return
+        val newSettings = settingsState.overlaySettings.copy(
+            sensors = settingsState.overlaySettings.sensors.copy(
+                framerate = settingsState.overlaySettings.sensors.framerate.copy(
+                    onePercentLow = enabled
+                )
+            )
+        )
+        OverlaySettingsRepository.setOverlaySettings(newSettings)
     }
 
     private fun onOverlayCustomPositionSelect(

@@ -20,6 +20,8 @@ fun StyleUi(
     onOverlayPositionIndex: (Int) -> Unit,
     onOverlayCustomPosition: (IntOffset, Boolean) -> Unit,
     onLayoutChange: (Boolean) -> Unit,
+    onCompactChange: (Boolean) -> Unit,
+    onFontScaleChange: (Float) -> Unit,
     onOpacityChange: (Float) -> Unit,
     onGraphTypeChange: (OverlaySettings.ProgressType) -> Unit,
     onOverlayCustomPositionEnable: (Boolean) -> Unit,
@@ -41,7 +43,13 @@ fun StyleUi(
 
     Orientation(
         overlaySettings = overlaySettings,
-        onLayoutChange = onLayoutChange
+        onLayoutChange = onLayoutChange,
+        onCompactChange = onCompactChange,
+    )
+
+    FontScale(
+        overlaySettings = overlaySettings,
+        onFontScaleChange = onFontScaleChange,
     )
 
     Opacity(
