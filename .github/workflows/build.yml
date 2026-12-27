@@ -29,14 +29,24 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6.5.0
 
+    - name: Setup WiX Toolset (required by jpackage for the installer exe)
+      shell: pwsh
+      run: if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) { choco install wixtoolset -y --no-progress }
+
     - name: Build with Gradle Wrapper
-      run: ./gradlew :target:desktop:createDistributable
+      run: ./gradlew :target:desktop:createDistributable :target:desktop:packageExe
 
     - name: Archive production artifacts
       uses: actions/upload-artifact@v4
       with:
         name: htgmonitor
         path: target\desktop\build\compose\binaries\main\app
+
+    - name: Archive installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: htgmonitor-installer
+        path: target\desktop\build\compose\binaries\main\exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -52,9 +62,19 @@ jobs:
         name: htgmonitor
         path: app
 
+    - name: Download installer
+      uses: actions/download-artifact@v4
+      with:
+        name: htgmonitor-installer
+        path: installer
+
     - name: Package distributable
       shell: pwsh
       run: Compress-Archive -Path app\* -DestinationPath htgmonitor.windows.zip
+
+    - name: Prepare installer
+      shell: pwsh
+      run: Copy-Item (Get-ChildItem installer -Filter *.exe | Select-Object -First 1).FullName "htgmonitor.$env:GITHUB_REF_NAME.setup.exe"
 
     - name: Write release notes
       shell: pwsh
@@ -62,9 +82,16 @@ jobs:
         @"
         HTG Monitor ${env:GITHUB_REF_NAME}
 
-        - Overlay now works over fullscreen games: exclusive fullscreen titles are switched to borderless windowed so the overlay stays visible, and it keeps itself on top while a game is running. Can be turned off in app settings.
-        - Updated PresentMon from 2.2.0 to 2.6.1: fixes FPS tracking on frame generation, current Windows 11 present paths, high refresh rate captures, and titles that block tracing. The tracked apps list is much cleaner too.
-        - No injection, no hooks, no game memory access — nothing that could trigger anti-cheat.
+        - FPS is now shown as a true rolling average instead of a single-frame value, so one dropped frame no longer makes the counter jump.
+        - New 1% low FPS metric (the standard stutter indicator), shown under the FPS count. Toggle it in Stats -> FPS.
+        - Frametime readout and graph now use averaged values for the same smoothness.
+        - New compact overlay layout: a single line with FPS, 1% low and GPU/CPU temperatures, for a minimal screen footprint (Style -> Orientation).
+        - New overlay text size setting, 80%-140%, for high-resolution displays (Style -> Text size).
+        - Existing configurations upgrade automatically; nothing to reconfigure.
+
+        Pick the download that suits you:
+        - htgmonitor.<version>.setup.exe - installer, just run it.
+        - htgmonitor.windows.zip - portable build, extract and run HTGMonitor.exe.
 
         Requires Windows 10/11 x64. Auto-update will pick this up automatically.
         "@ | Out-File -FilePath notes.md -Encoding utf8
@@ -73,4 +100,4 @@ jobs:
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
-      run: gh release create "$env:GITHUB_REF_NAME" htgmonitor.windows.zip --title "HTG Monitor $env:GITHUB_REF_NAME" --notes-file notes.md -R "$env:GITHUB_REPOSITORY"
+      run: gh release create "$env:GITHUB_REF_NAME" htgmonitor.windows.zip "htgmonitor.$env:GITHUB_REF_NAME.setup.exe" --title "HTG Monitor $env:GITHUB_REF_NAME" --notes-file notes.md -R "$env:GITHUB_REPOSITORY"
