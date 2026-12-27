@@ -34,14 +34,13 @@ LICENSING OF HTG MONITOR
 ------------------------
   HTG Monitor (the combined work in this repository) is distributed
   under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
-  See LICENSE (which contains the full AGPL-3.0 text) and
-  LICENSE.AGPL-3.0.
+  See LICENSE (which contains the full AGPL-3.0 text).
 
   The original CleanMeter code, authored by Danilo Lemes and
   contributors, remains licensed under GPL-3.0. Its verbatim license
-  text is preserved in LICENSE.GPL-3.0, as required by GPL-3.0
-  Section 5 (preservation of notices) and Section 6 (conveying
-  covered works).
+  text is preserved in THIRD_PARTY_LICENSES/GPL-3.0-CleanMeter-original.txt,
+  as required by GPL-3.0 Section 5 (preservation of notices) and
+  Section 6 (conveying covered works).
 
   This relicensing of the combined work is done in accordance with
   GPL-3.0 Section 13, which grants a special exception allowing GPLv3

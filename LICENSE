@@ -1,21 +1,3 @@
-HTG Monitor — distribution license: GNU Affero General Public License v3.0.
-
-This file contains the full text of the GNU Affero General Public License v3.0,
-under which HTG Monitor as a whole is distributed.
-
-IMPORTANT — ORIGINAL WORK ATTRIBUTION AND LICENSE PRESERVATION:
-HTG Monitor (by HTG Huzaifa / HTG Interactive) is a fork of CleanMeter by
-Danilo Lemes (Danil0v3s), https://github.com/Danil0v3s/CleanMeter,
-upstream commit a8d031a3de155faeaebb63dfe2b550ca745b1e22.
-The upstream project is licensed under the GNU General Public License v3.0 (GPL-3.0).
-That license and its terms continue to apply to the original code and are
-preserved verbatim in LICENSE.GPL-3.0 in this repository. The original
-copyright of the upstream code remains with its authors (see NOTICE).
-
-This combined work is distributed under AGPL-3.0 in accordance with
-GPL-3.0 Section 13 (special exception for combining with AGPL-3.0 works).
-
-================================================================================
 GNU AFFERO GENERAL PUBLIC LICENSE
 Version 3, 19 November 2007
 

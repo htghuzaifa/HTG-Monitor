@@ -8,7 +8,7 @@
 > **Fork notice:** **HTG Monitor** is a fork of [CleanMeter](https://github.com/Danil0v3s/CleanMeter) by **Danilo Lemes ([Danil0v3s](https://github.com/Danil0v3s))**, based on upstream commit `a8d031a`.
 > All credit for the original application goes to Danilo Lemes and the upstream contributors (design by [Mars](https://www.instagram.com/mars.designs)) — see [NOTICE](NOTICE) for full attribution.
 > HTG Monitor is maintained by **HTG Huzaifa** ([github.com/htghuzaifa](https://github.com/htghuzaifa)) / **HTG Interactive**.
-> The original project is licensed GPL-3.0 (preserved in [LICENSE.GPL-3.0](LICENSE.GPL-3.0)); this fork is distributed as a combined work under **AGPL-3.0** (see [LICENSE](LICENSE)), per GPL-3.0 §13.
+> The original project is licensed GPL-3.0 (verbatim text preserved in [THIRD_PARTY_LICENSES/GPL-3.0-CleanMeter-original.txt](THIRD_PARTY_LICENSES/GPL-3.0-CleanMeter-original.txt)); this fork is distributed as a combined work under **AGPL-3.0** (see [LICENSE](LICENSE)), per GPL-3.0 §13.
 
 <p align="left">
   <a href="https://github.com/htghuzaifa/HTG-Monitor/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/badge/build-GitHub%20Actions-2088ff?logo=github"></a>
@@ -39,6 +39,6 @@ HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, 
 - **HTG Monitor fork**: created and maintained by **HTG Huzaifa** — **HTG Interactive**
 
 ### License & Attribution
-- HTG Monitor (this fork) is distributed under **AGPL-3.0** ([LICENSE](LICENSE), full text in [LICENSE.AGPL-3.0](LICENSE.AGPL-3.0)).
-- The original CleanMeter code by Danilo Lemes (Danil0v3s) and upstream contributors remains GPL-3.0 — verbatim text preserved in [LICENSE.GPL-3.0](LICENSE.GPL-3.0); attribution details in [NOTICE](NOTICE).
+- HTG Monitor (this fork) is distributed under **AGPL-3.0** ([LICENSE](LICENSE)).
+- The original CleanMeter code by Danilo Lemes (Danil0v3s) and upstream contributors remains GPL-3.0 — verbatim text preserved in [THIRD_PARTY_LICENSES/GPL-3.0-CleanMeter-original.txt](THIRD_PARTY_LICENSES/GPL-3.0-CleanMeter-original.txt); attribution details in [NOTICE](NOTICE).
 - Bundled third-party components (LibreHardwareMonitorLib, PresentMon, JNativeHook and others) keep their own licenses — see [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES/](THIRD_PARTY_LICENSES/).
