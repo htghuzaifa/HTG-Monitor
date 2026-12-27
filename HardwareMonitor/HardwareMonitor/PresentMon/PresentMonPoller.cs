@@ -22,9 +22,15 @@ public class PresentMonPoller(ILogger logger)
     public PresentMonSensor Displayed { get; private set; }
     public PresentMonSensor Presented { get; private set; }
     public PresentMonSensor Frametime { get; private set; }
+    public PresentMonSensor AvgFps { get; private set; }
+    public PresentMonSensor Fps1Low { get; private set; }
+    public PresentMonSensor AvgFrametime { get; private set; }
     public HashSet<string> CurrentApps { get; private set; }
 
     public Action OnUpdateApps;
+
+    private readonly FrametimeWindow _frametimeWindow = new();
+    private long _lastStatsMs;
 
     private Process _process;
     private CultureInfo _cultureInfo = (CultureInfo)CultureInfo.CurrentCulture.Clone();
@@ -38,6 +44,9 @@ public class PresentMonPoller(ILogger logger)
         Displayed = new PresentMonSensor(_hardware, "displayed", 0, "Displayed Frames");
         Presented = new PresentMonSensor(_hardware, "presented", 1, "Presented Frames");
         Frametime = new PresentMonSensor(_hardware, "frametime", 2, "Frametime");
+        AvgFps = new PresentMonSensor(_hardware, "fps_avg", 3, "Average FPS");
+        Fps1Low = new PresentMonSensor(_hardware, "fps_1low", 4, "1% Low FPS");
+        AvgFrametime = new PresentMonSensor(_hardware, "frametime_avg", 5, "Average Frametime");
         CurrentApps = [];
 
         using var reader = new StreamReader(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ignored-processes.txt"));
@@ -108,6 +117,16 @@ public class PresentMonPoller(ILogger logger)
         if (float.TryParse(parts[_frametimeIndex], NumberStyles.Any, _cultureInfo, out var frametime))
         {
             Frametime.Value = frametime;
+            _frametimeWindow.Add(frametime);
+
+            // window statistics change slowly: recompute at most ~5x per second,
+            // never per frame, so the percentile sort costs nothing at high fps
+            var now = Environment.TickCount64;
+            if (now - _lastStatsMs >= 200)
+            {
+                _lastStatsMs = now;
+                UpdateWindowSensors();
+            }
         }
 
         if (float.TryParse(parts[_gpuTimeIndex], NumberStyles.Any, _cultureInfo, out var gpuTime))
@@ -119,6 +138,16 @@ public class PresentMonPoller(ILogger logger)
         {
             Displayed.Value = displayed;
         }
+    }
+
+    private void UpdateWindowSensors()
+    {
+        var averageMs = _frametimeWindow.AverageMs();
+        AvgFrametime.Value = (float)averageMs;
+        AvgFps.Value = averageMs > 0 ? (float)(1000.0 / averageMs) : 0;
+
+        var worstMs = _frametimeWindow.WorstPercentileAverageMs(0.01);
+        Fps1Low.Value = worstMs > 0 ? (float)(1000.0 / worstMs) : 0;
     }
 
     private static bool IsHeader(string[] parts)

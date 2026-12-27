@@ -235,6 +235,9 @@ public class MonitorPoller(
         sensorList.Add(MapSensor(_presentMonPoller.Displayed));
         sensorList.Add(MapSensor(_presentMonPoller.Presented));
         sensorList.Add(MapSensor(_presentMonPoller.Frametime));
+        sensorList.Add(MapSensor(_presentMonPoller.AvgFps));
+        sensorList.Add(MapSensor(_presentMonPoller.Fps1Low));
+        sensorList.Add(MapSensor(_presentMonPoller.AvgFrametime));
 
         sharedMemoryData.Sensors = sensorList;
         sharedMemoryData.Hardwares = hardwareList;
