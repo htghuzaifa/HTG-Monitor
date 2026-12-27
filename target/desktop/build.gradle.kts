@@ -2,13 +2,13 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 val copyPresentMon = tasks.register<Copy>("copyPresentMon") {
     from("../../HardwareMonitor/HardwareMonitor/bin/Release/net8.0/win-x64/presentmon")
-    into(layout.buildDirectory.dir("compose/binaries/main/app/cleanmeter/app/resources"))
+    into(layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor/app/resources"))
 }
 
 val copyMonitorFiles = tasks.register<Copy>("copyMonitorFiles") {
 //    finalizedBy(copyPresentMon)
     from("../../HardwareMonitor/HardwareMonitor/bin/Release/net8.0/win-x64/native")
-    into(layout.buildDirectory.dir("compose/binaries/main/app/cleanmeter/app/resources"))
+    into(layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor/app/resources"))
 }
 
 val compileMonitor = tasks.register<Exec>("compileMonitor") {
@@ -59,7 +59,7 @@ compose.desktop {
             }
         }
 
-        mainClass = "app.cleanmeter.target.desktop.DesktopMainKt"
+        mainClass = "app.htgmonitor.target.desktop.DesktopMainKt"
 
         buildTypes.release.proguard {
             version.set("7.5.0")
@@ -70,7 +70,7 @@ compose.desktop {
 
             targetFormats(TargetFormat.Exe, TargetFormat.Deb)
 
-            packageName = "cleanmeter"
+            packageName = "htgmonitor"
             packageVersion = projectVersion
             
             includeAllModules = true

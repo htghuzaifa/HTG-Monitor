@@ -1,10 +1,10 @@
-﻿using LibreHardwareMonitor.Hardware;
+using LibreHardwareMonitor.Hardware;
 
 namespace HardwareMonitor.SharedMemory;
 
 public static class SharedMemoryConsts
 {
-    public const string SharedMemoryName = "CleanMeterHardwareMonitor";
+    public const string SharedMemoryName = "HTGMonitorHardwareMonitor";
 
     // Long lastPollTime = 8 bytes
     // Hardware Count = 4 bytes

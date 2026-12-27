@@ -1,4 +1,4 @@
-﻿#pragma warning disable CS8601 // Possible null
+#pragma warning disable CS8601 // Possible null
 
 using System.Globalization;
 using System.Text;

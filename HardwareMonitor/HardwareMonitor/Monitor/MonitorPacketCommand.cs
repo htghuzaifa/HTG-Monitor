@@ -1,4 +1,4 @@
-﻿namespace HardwareMonitor.Monitor;
+namespace HardwareMonitor.Monitor;
 
 public enum MonitorPacketCommand : short
 {

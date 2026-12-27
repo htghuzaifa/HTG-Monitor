@@ -1,5 +1,3 @@
-﻿// See https://aka.ms/new-console-template for more information
-
 using System.Diagnostics;
 using System.IO.Compression;
 
@@ -34,7 +32,7 @@ class Updater
             RedirectStandardOutput = true,
             UseShellExecute = false,
             FileName = "cmd.exe",
-            Arguments = $"/c sc {action} svcleanmeter"
+            Arguments = $"/c sc {action} svhtgmonitor"
         };
         var process = new Process();
         process.StartInfo = processStartInfo;
@@ -66,7 +64,7 @@ class Updater
             RedirectStandardOutput = true,
             UseShellExecute = false,
             FileName = "cmd.exe",
-            Arguments = $"/c {path}\\cleanmeter.exe"
+            Arguments = $"/c {path}\htgmonitor.exe"
         };
         var process = new Process();
         process.StartInfo = processStartInfo;
