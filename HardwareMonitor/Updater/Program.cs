@@ -64,7 +64,7 @@ class Updater
             RedirectStandardOutput = true,
             UseShellExecute = false,
             FileName = "cmd.exe",
-            Arguments = $"/c {path}\htgmonitor.exe"
+            Arguments = $"/c {path}\\htgmonitor.exe"
         };
         var process = new Process();
         process.StartInfo = processStartInfo;
