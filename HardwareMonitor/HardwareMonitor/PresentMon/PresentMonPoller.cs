@@ -12,6 +12,12 @@ public class PresentMonPoller(ILogger logger)
 {
     private const string NO_SELECTED_APP = "NONE";
 
+    private bool _headerParsed;
+    private int _appIndex;
+    private int _frametimeIndex = 9;
+    private int _gpuTimeIndex = 13;
+    private int _displayedIndex = 17;
+
     private IHardware _hardware = new PresentMonHardware();
     public PresentMonSensor Displayed { get; private set; }
     public PresentMonSensor Presented { get; private set; }
@@ -49,7 +55,7 @@ public class PresentMonPoller(ILogger logger)
             UseShellExecute = false,
             FileName = "presentmon.exe",
             Arguments =
-                $"--stop_existing_session --no_console_stats --output_stdout --session_name HardwareMonitor {filteredApps}",
+                $"--stop_existing_session --no_console_stats --output_stdout --v2_metrics --session_name HardwareMonitor {filteredApps}",
         };
         logger.LogInformation("Starting PresentMon process with {Arguments}", processStartInfo.Arguments);
 
@@ -73,32 +79,92 @@ public class PresentMonPoller(ILogger logger)
 
     private void ParseData(string? argsData)
     {
-        string[] parts;
-        if (argsData != null)
+        if (argsData == null) return;
+
+        var parts = argsData.Split(',');
+        if (parts.Length < 2) return;
+
+        if (IsHeader(parts))
         {
-            parts = argsData.Split(",");
-            CurrentApps.Add(parts[0]);
-
-            if (_currentSelectedApp != NO_SELECTED_APP && _currentSelectedApp != parts[0])
-            {
-                return;
-            }
-
-            if (float.TryParse(parts[9], NumberStyles.Any, _cultureInfo, out var frametime))
-            {
-                Frametime.Value = frametime;
-            }
-
-            if (float.TryParse(parts[13], NumberStyles.Any, _cultureInfo, out var gpuTime))
-            {
-                Presented.Value = gpuTime;
-            }
-
-            if (float.TryParse(parts[17], NumberStyles.Any, _cultureInfo, out var displayed))
-            {
-                Displayed.Value = displayed;
-            }
+            ParseHeader(parts);
+            return;
         }
+
+        if (!_headerParsed)
+        {
+            _appIndex = 0;
+            _headerParsed = true;
+        }
+
+        if (parts.Length <= Math.Max(_frametimeIndex, Math.Max(_gpuTimeIndex, _displayedIndex))) return;
+
+        CurrentApps.Add(parts[_appIndex]);
+
+        if (_currentSelectedApp != NO_SELECTED_APP && _currentSelectedApp != parts[_appIndex])
+        {
+            return;
+        }
+
+        if (float.TryParse(parts[_frametimeIndex], NumberStyles.Any, _cultureInfo, out var frametime))
+        {
+            Frametime.Value = frametime;
+        }
+
+        if (float.TryParse(parts[_gpuTimeIndex], NumberStyles.Any, _cultureInfo, out var gpuTime))
+        {
+            Presented.Value = gpuTime;
+        }
+
+        if (float.TryParse(parts[_displayedIndex], NumberStyles.Any, _cultureInfo, out var displayed))
+        {
+            Displayed.Value = displayed;
+        }
+    }
+
+    private static bool IsHeader(string[] parts)
+    {
+        return parts[0].Trim().Equals("Application", StringComparison.OrdinalIgnoreCase)
+               && !long.TryParse(parts[1].Trim(), out _);
+    }
+
+    private void ParseHeader(string[] parts)
+    {
+        var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < parts.Length; i++)
+        {
+            columns[parts[i].Trim()] = i;
+        }
+
+        if (!columns.TryGetValue("Application", out _appIndex)) return;
+
+        if (columns.TryGetValue("FrameTime", out var frametime))
+        {
+            _frametimeIndex = frametime;
+        }
+        else if (columns.TryGetValue("MsBetweenPresents", out frametime))
+        {
+            _frametimeIndex = frametime;
+        }
+
+        if (columns.TryGetValue("GPUTime", out var gpuTime))
+        {
+            _gpuTimeIndex = gpuTime;
+        }
+        else if (columns.TryGetValue("MsGPUTime", out gpuTime))
+        {
+            _gpuTimeIndex = gpuTime;
+        }
+
+        if (columns.TryGetValue("DisplayedTime", out var displayed))
+        {
+            _displayedIndex = displayed;
+        }
+        else if (columns.TryGetValue("MsBetweenDisplayChange", out displayed))
+        {
+            _displayedIndex = displayed;
+        }
+
+        _headerParsed = true;
     }
 
     public void SetSelectedApp(string appName)
