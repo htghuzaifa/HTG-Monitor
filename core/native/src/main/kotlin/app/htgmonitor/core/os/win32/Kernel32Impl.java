@@ -1,4 +1,4 @@
-package app.cleanmeter.core.os.win32;
+package app.htgmonitor.core.os.win32;
 
 import com.sun.jna.Native;
 import com.sun.jna.win32.W32APIOptions;
