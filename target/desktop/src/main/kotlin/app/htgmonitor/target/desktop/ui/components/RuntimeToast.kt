@@ -87,7 +87,7 @@ internal fun BoxScope.RuntimeToast() {
             CallToAction(
                 onCloseClick = { exitProcess(0) },
                 onUpdateClick = {
-                    uriHandler.openUri("https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-8.0.11-windows-x64-installer")
+                    uriHandler.openUri("https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-8.0.34-windows-x64-installer")
                     exitProcess(0)
                 },
             )

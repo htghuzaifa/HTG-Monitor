@@ -44,7 +44,7 @@ fun ApplicationScope.SettingsWindow(
         onCloseRequest = { isVisible = false },
         icon = icon,
         visible = isVisible,
-        title = "Clean Meter",
+        title = "HTG Monitor",
         resizable = true,
         undecorated = true,
         transparent = true,

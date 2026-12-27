@@ -68,7 +68,7 @@ fun ApplicationScope.OverlayWindow(
         state = overlayWindowState,
         onCloseRequest = { exitApplication() },
         visible = isVisible,
-        title = "Clean Meter",
+        title = "HTG Monitor",
         resizable = false,
         alwaysOnTop = true,
         transparent = true,

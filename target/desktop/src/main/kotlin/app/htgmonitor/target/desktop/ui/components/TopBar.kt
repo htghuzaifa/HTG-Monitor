@@ -56,7 +56,7 @@ internal fun TopBar(
                 modifier = Modifier.size(25.dp),
             )
             Text(
-                text = "Clean Meter",
+                text = "HTG Monitor",
                 style = LocalTypography.current.titleMMedium,
                 color = LocalColorScheme.current.text.heading,
             )

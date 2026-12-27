@@ -88,7 +88,7 @@ internal fun HelpSettingsUi(
                     append("You need to have ")
                     pushStringAnnotation(
                         "click",
-                        "https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-8.0.11-windows-x64-installer"
+                        "https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-8.0.34-windows-x64-installer"
                     )
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                         append(".NET Core Framework")

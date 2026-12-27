@@ -62,7 +62,7 @@ compose.desktop {
         mainClass = "app.htgmonitor.target.desktop.DesktopMainKt"
 
         buildTypes.release.proguard {
-            version.set("7.5.0")
+            version.set("7.9.1")
         }
 
         nativeDistributions {
