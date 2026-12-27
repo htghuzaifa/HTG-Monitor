@@ -31,8 +31,12 @@ HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, 
 - Doesn't mess with your power profile or fan setup
 
 ### Current Limitations
-- Doesn't work with exclusive fullscreen
+- The overlay stays on top of fullscreen games by switching exclusive fullscreen titles to borderless windowed (can be turned off in app settings). Kernel anti-cheat protected titles may still refuse frame-rate tracing — nothing touches the game itself, it is an OS-level restriction.
 - Given our mission is to look _good_ and _clean_ at the same time, we might hold on to release new features because we need time to think how to accommodate our UI. We can't just enable every possible sensor, sorry.
+
+### Fullscreen & game support
+- The overlay never injects anything into games — no DLLs, no hooks, no memory access — so it carries no anti-cheat ban risk.
+- FPS tracking uses Intel PresentMon 2.6.1, which supports DirectX 9–12, OpenGL and Vulkan, frame generation (XeSS FG / AMD AFMF) and current Windows 11 present paths.
 
 ### Credits
 - **Original application: CleanMeter** by Danilo Lemes ([Danil0v3s](https://github.com/Danil0v3s)) and upstream contributors — design by [Mars](https://www.instagram.com/mars.designs)
