@@ -50,6 +50,7 @@ fun AppSettingsUi(
         ) {
             startWithWindowsCheckbox()
             startMinimizedCheckbox()
+            fullscreenFixCheckbox(overlaySettings, onEvent)
             ClearButton(label = "Clear app preferences", textColor = LocalColorScheme.current.text.heading) {
                 PreferencesRepository.clear()
             }
@@ -165,6 +166,29 @@ private fun startMinimizedCheckbox() {
             PreferencesRepository.setPreferenceBoolean(PREFERENCE_START_MINIMIZED, value)
         },
     )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun fullscreenFixCheckbox(overlaySettings: OverlaySettings, onEvent: (SettingsEvent) -> Unit) {
+    TooltipArea(
+        delayMillis = 0,
+        tooltip = {
+            Text(
+                text = "Exclusive fullscreen games are switched to borderless so the overlay stays visible.",
+                style = LocalTypography.current.labelM,
+                color = LocalColorScheme.current.text.heading,
+            )
+        }
+    ) {
+        CheckboxWithLabel(
+            label = "Show overlay over fullscreen games",
+            checked = overlaySettings.fullscreenFix,
+            onCheckedChange = { value ->
+                onEvent(SettingsEvent.FullscreenFixToggle(value))
+            },
+        )
+    }
 }
 
 @Composable

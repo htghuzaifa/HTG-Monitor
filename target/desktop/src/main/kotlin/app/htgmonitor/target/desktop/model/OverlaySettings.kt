@@ -18,6 +18,7 @@ data class OverlaySettings(
     val opacity: Float = 1f,
     val pollingRate: Long = 500,
     val isLoggingEnabled: Boolean = false,
+    val fullscreenFix: Boolean = true,
     val sensors: Sensors = Sensors(),
 ) {
     @Serializable

@@ -63,6 +63,7 @@ sealed class SettingsEvent {
     data class PollingRateSelect(val pollingRate: Long) : SettingsEvent()
     data object ConsentGiven : SettingsEvent()
     data object ToggleLoggingEnabled : SettingsEvent()
+    data class FullscreenFixToggle(val isEnabled: Boolean) : SettingsEvent()
 }
 
 class SettingsViewModel : ViewModel() {
@@ -213,6 +214,7 @@ class SettingsViewModel : ViewModel() {
             is SettingsEvent.ConsentGiven -> onConsentGiven()
             is SettingsEvent.PollingRateSelect -> onPollingRateSelect(event.pollingRate, this)
             is SettingsEvent.ToggleLoggingEnabled -> onToggleLoggingEnabled(this)
+            is SettingsEvent.FullscreenFixToggle -> onFullscreenFixToggle(event.isEnabled, this)
         }
     }
 
@@ -230,6 +232,12 @@ class SettingsViewModel : ViewModel() {
             System.setErr(_oldErr)
         }
 
+        OverlaySettingsRepository.setOverlaySettings(newSettings)
+    }
+
+    private fun onFullscreenFixToggle(enabled: Boolean, settingsState: SettingsState) {
+        if (settingsState.overlaySettings == null) return
+        val newSettings = settingsState.overlaySettings.copy(fullscreenFix = enabled)
         OverlaySettingsRepository.setOverlaySettings(newSettings)
     }
 

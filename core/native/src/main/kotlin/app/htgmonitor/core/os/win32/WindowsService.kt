@@ -53,15 +53,18 @@ class WindowsService {
     }
 
     companion object {
+        private const val WS_EX_TOOLWINDOW = 0x00000080
+        private const val WS_EX_NOACTIVATE = 0x08000000
+
         fun changeWindowTransparency(w: Component, isTransparent: Boolean) {
             val hwnd = HWND().apply { pointer = Native.getComponentPointer(w) }
             val wl = if (isTransparent) {
                 User32.INSTANCE.GetWindowLong(
                     hwnd,
                     WinUser.GWL_EXSTYLE
-                ) or WinUser.WS_EX_LAYERED or WinUser.WS_EX_TRANSPARENT
+                ) or WinUser.WS_EX_LAYERED or WinUser.WS_EX_TRANSPARENT or WS_EX_NOACTIVATE or WS_EX_TOOLWINDOW
             } else {
-                User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_EXSTYLE) or WinUser.WS_EX_LAYERED and WinUser.WS_EX_TRANSPARENT.inv()
+                User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_EXSTYLE) or WinUser.WS_EX_LAYERED and WinUser.WS_EX_TRANSPARENT.inv() and WS_EX_NOACTIVATE.inv() and WS_EX_TOOLWINDOW.inv()
             }
             User32.INSTANCE.SetWindowLong(hwnd, WinUser.GWL_EXSTYLE, wl)
         }

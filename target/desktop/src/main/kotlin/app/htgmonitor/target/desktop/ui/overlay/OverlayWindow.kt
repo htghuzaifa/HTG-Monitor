@@ -19,6 +19,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.htgmonitor.core.os.win32.FullscreenService
 import app.htgmonitor.core.os.win32.WindowsService
 import app.htgmonitor.target.desktop.ApplicationViewModelStoreOwner
 import app.htgmonitor.target.desktop.KeyboardEvent
@@ -81,6 +82,14 @@ fun ApplicationScope.OverlayWindow(
                 onPositionChanged(IntOffset(e.component.x, e.component.y))
             }
         })
+
+        LaunchedEffect(Unit) {
+            FullscreenService.start(window)
+        }
+
+        LaunchedEffect(overlayState.overlaySettings) {
+            FullscreenService.setEnabled(overlayState.overlaySettings!!.fullscreenFix)
+        }
 
         LaunchedEffect(overlayState.overlaySettings) {
             if (overlayState.overlaySettings!!.positionIndex < 6) {
