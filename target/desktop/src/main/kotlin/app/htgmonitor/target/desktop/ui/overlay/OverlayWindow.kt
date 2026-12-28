@@ -66,7 +66,9 @@ fun ApplicationScope.OverlayWindow(
 
     val graphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment()
     val screenDevices = graphicsEnvironment.screenDevices
-    val graphicsConfiguration = screenDevices[overlayState.overlaySettings!!.selectedDisplayIndex].defaultConfiguration
+    // A saved display can disappear (monitor unplugged, laptop undocked); fall back to the primary one.
+    val displayIndex = overlayState.overlaySettings!!.selectedDisplayIndex.coerceIn(0, (screenDevices.size - 1).coerceAtLeast(0))
+    val graphicsConfiguration = screenDevices[displayIndex].defaultConfiguration
     val taskbarHeight = Toolkit.getDefaultToolkit().screenSize.height - graphicsEnvironment.maximumWindowBounds.height
 
     Window(
@@ -92,7 +94,7 @@ fun ApplicationScope.OverlayWindow(
         }
 
         LaunchedEffect(overlayState.overlaySettings) {
-            FullscreenService.setEnabled(overlayState.overlaySettings!!.fullscreenFix)
+            FullscreenService.setBorderlessEnabled(overlayState.overlaySettings!!.borderlessCompatibility)
         }
 
         LaunchedEffect(overlayState.overlaySettings) {

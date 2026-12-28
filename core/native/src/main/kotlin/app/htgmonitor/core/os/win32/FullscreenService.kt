@@ -25,8 +25,9 @@ object FullscreenService {
     private var overlayWindow: Component? = null
     private var watcher: Thread? = null
 
+    /** Safe mode default: only ever touch our own overlay window. */
     @Volatile
-    private var enabled = true
+    private var borderlessEnabled = false
 
     private class WindowState(
         val style: Int,
@@ -63,8 +64,9 @@ object FullscreenService {
         }
     }
 
-    fun setEnabled(value: Boolean) {
-        enabled = value
+    /** Opt-in compatibility mode: restyle the fullscreen window in front so it becomes borderless. */
+    fun setBorderlessEnabled(value: Boolean) {
+        borderlessEnabled = value
     }
 
     fun stop() {
@@ -75,8 +77,6 @@ object FullscreenService {
     }
 
     private fun runCycle() {
-        if (!enabled) return
-
         val overlay = overlayWindow ?: return
         if (!overlay.isShowing) return
 
@@ -84,8 +84,10 @@ object FullscreenService {
         if (isSameProcess(hwnd)) return
         if (!isFullscreenWindow(hwnd)) return
 
+        // Always: keep our own window above the fullscreen app in front.
         keepOverlayOnTop(overlay)
-        convertToBorderless(hwnd)
+        // Opt-in only: this changes another program's window.
+        if (borderlessEnabled) convertToBorderless(hwnd)
     }
 
     private fun keepOverlayOnTop(overlay: Component) {

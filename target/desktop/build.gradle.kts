@@ -11,8 +11,28 @@ val copyMonitorFiles = tasks.register<Copy>("copyMonitorFiles") {
     into(layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor/app/resources"))
 }
 
+// The one-click updater. `dotnet publish` builds it together with the monitor;
+// the build fails loudly if it is missing, so a package is never shipped without it.
+val updaterDestination = layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor/app/resources")
+val copyUpdater = tasks.register<Copy>("copyUpdater") {
+    from("../../HardwareMonitor/Updater/bin/Release/net8.0/win-x64/publish") { include("Updater.exe") }
+    from("../../HardwareMonitor/Updater/bin/Release/net8.0/win-x64/native") { include("Updater.exe") }
+    into(updaterDestination)
+    doLast {
+        if (!updaterDestination.get().file("Updater.exe").asFile.isFile) {
+            throw GradleException("Updater.exe was not produced by the dotnet publish step")
+        }
+    }
+}
+
+// License and attribution files travel with the app.
+val copyLicenseFiles = tasks.register<Copy>("copyLicenseFiles") {
+    from(rootProject.rootDir) { include("LICENSE", "NOTICE", "THIRD_PARTY_LICENSES/**") }
+    into(layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor"))
+}
+
 val compileMonitor = tasks.register<Exec>("compileMonitor") {
-    finalizedBy(copyMonitorFiles)
+    finalizedBy(copyMonitorFiles, copyUpdater, copyLicenseFiles)
     workingDir("../../HardwareMonitor/")
     commandLine("dotnet", "publish", "-c", "Release", "-r", "win-x64", "-p:PublishAot=true")
 }

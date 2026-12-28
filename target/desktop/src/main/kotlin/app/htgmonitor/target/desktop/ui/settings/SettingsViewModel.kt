@@ -42,7 +42,6 @@ data class SettingsState(
     val hardwareData: HardwareMonitorData? = null,
     val isRecording: Boolean = false,
     val adminConsent: Boolean = false,
-    val isRuntimeAvailable: Boolean = false,
     val logSink: String = ""
 )
 
@@ -66,7 +65,7 @@ sealed class SettingsEvent {
     data class PollingRateSelect(val pollingRate: Long) : SettingsEvent()
     data object ConsentGiven : SettingsEvent()
     data object ToggleLoggingEnabled : SettingsEvent()
-    data class FullscreenFixToggle(val isEnabled: Boolean) : SettingsEvent()
+    data class BorderlessCompatibilityToggle(val isEnabled: Boolean) : SettingsEvent()
 }
 
 class SettingsViewModel : ViewModel() {
@@ -87,7 +86,6 @@ class SettingsViewModel : ViewModel() {
         observeRecordingHotkey()
         observeRecordingState()
         sendInitialPollingRate()
-        checkForNetCoreRuntime()
         checkIfLoggingIsEnabled()
 
         _state.update {
@@ -122,13 +120,6 @@ class SettingsViewModel : ViewModel() {
                 }
                 delay(500)
             }
-        }
-    }
-
-    private fun checkForNetCoreRuntime() {
-        CoroutineScope(Dispatchers.IO).launch {
-            val isRuntimeAvailable = HardwareMonitorProcessManager.checkRuntime()
-            _state.update { it.copy(isRuntimeAvailable = isRuntimeAvailable) }
         }
     }
 
@@ -220,7 +211,7 @@ class SettingsViewModel : ViewModel() {
             is SettingsEvent.ConsentGiven -> onConsentGiven()
             is SettingsEvent.PollingRateSelect -> onPollingRateSelect(event.pollingRate, this)
             is SettingsEvent.ToggleLoggingEnabled -> onToggleLoggingEnabled(this)
-            is SettingsEvent.FullscreenFixToggle -> onFullscreenFixToggle(event.isEnabled, this)
+            is SettingsEvent.BorderlessCompatibilityToggle -> onBorderlessCompatibilityToggle(event.isEnabled, this)
         }
     }
 
@@ -241,9 +232,9 @@ class SettingsViewModel : ViewModel() {
         OverlaySettingsRepository.setOverlaySettings(newSettings)
     }
 
-    private fun onFullscreenFixToggle(enabled: Boolean, settingsState: SettingsState) {
+    private fun onBorderlessCompatibilityToggle(enabled: Boolean, settingsState: SettingsState) {
         if (settingsState.overlaySettings == null) return
-        val newSettings = settingsState.overlaySettings.copy(fullscreenFix = enabled)
+        val newSettings = settingsState.overlaySettings.copy(borderlessCompatibility = enabled)
         OverlaySettingsRepository.setOverlaySettings(newSettings)
     }
 

@@ -50,7 +50,7 @@ fun AppSettingsUi(
         ) {
             startWithWindowsCheckbox()
             startMinimizedCheckbox()
-            fullscreenFixCheckbox(overlaySettings, onEvent)
+            borderlessCompatibilityCheckbox(overlaySettings, onEvent)
             ClearButton(label = "Clear app preferences", textColor = LocalColorScheme.current.text.heading) {
                 PreferencesRepository.clear()
             }
@@ -170,22 +170,25 @@ private fun startMinimizedCheckbox() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun fullscreenFixCheckbox(overlaySettings: OverlaySettings, onEvent: (SettingsEvent) -> Unit) {
+private fun borderlessCompatibilityCheckbox(overlaySettings: OverlaySettings, onEvent: (SettingsEvent) -> Unit) {
     TooltipArea(
         delayMillis = 0,
         tooltip = {
             Text(
-                text = "Exclusive fullscreen games are switched to borderless so the overlay stays visible.",
+                text = "Off (recommended): safe mode. HTG Monitor never touches another program's window, " +
+                    "and the overlay still shows over windowed and borderless games.\n" +
+                    "On: if a specific game hides the overlay, this switches that game to borderless windowed. " +
+                    "It changes the game window's style, so only turn it on for that game.",
                 style = LocalTypography.current.labelM,
                 color = LocalColorScheme.current.text.heading,
             )
         }
     ) {
         CheckboxWithLabel(
-            label = "Show overlay over fullscreen games",
-            checked = overlaySettings.fullscreenFix,
+            label = "Borderless mode for games that hide the overlay",
+            checked = overlaySettings.borderlessCompatibility,
             onCheckedChange = { value ->
-                onEvent(SettingsEvent.FullscreenFixToggle(value))
+                onEvent(SettingsEvent.BorderlessCompatibilityToggle(value))
             },
         )
     }

@@ -49,6 +49,7 @@ import app.htgmonitor.target.desktop.ui.components.HotKeySymbol
 import app.htgmonitor.target.desktop.ui.components.section.CollapsibleSection
 import app.htgmonitor.target.desktop.ui.components.section.ToggleSection
 import app.htgmonitor.target.desktop.ui.settings.SettingsEvent
+import app.htgmonitor.updater.Links
 import java.io.File
 
 @Composable
@@ -65,17 +66,29 @@ internal fun HelpSettingsUi(
             title = "HOW TO SETUP",
         ) {
             StyledNumberedList(
-                "Run it",
-                "Setup the sensors",
+                "Run it. Your CPU, graphics card, memory and network adapter are detected on their own",
+                "Pick what the overlay shows in the Stats tab",
                 "Enjoy"
             )
         }
 
-        CollapsibleSection(
-            title = "CURRENT LIMITATIONS",
-        ) {
+        CollapsibleSection(title = "GAME SAFETY") {
             BulletList(
-                listOf("Doesn't work with exclusive fullscreen")
+                listOf(
+                    "HTG Monitor never injects anything into a game: no DLLs, no hooks, no reading or writing of game memory.",
+                    "Frame rates come from Intel PresentMon, which only listens to the Windows event trace that every program can read.",
+                    "The overlay is an ordinary always-on-top window of its own. Safe mode is on by default, which means HTG Monitor never touches another program's window.",
+                    "Hardware sensors are read by LibreHardwareMonitor, the same library many monitoring tools use. A few anti-cheats block the kernel driver it needs (Vanguard, FACEIT) - then temperatures simply stay empty. That is a block, not a ban.",
+                )
+            )
+        }
+
+        CollapsibleSection(title = "CURRENT LIMITATIONS") {
+            BulletList(
+                listOf(
+                    "Games running in true exclusive fullscreen cannot be covered by any overlay. Use borderless or windowed mode, which every modern game offers.",
+                    "Anti-cheat protected games may hide their frame rate from every monitoring tool. Nothing is bypassed; the counter stays at 0 for those titles.",
+                )
             )
         }
 
@@ -83,45 +96,33 @@ internal fun HelpSettingsUi(
             title = "FREQUENTLY ASKED QUESTIONS",
         ) {
             FrequentlyAskedQuestions(
-                "The sensors look wrong" to buildAnnotatedString { append("Try setting up each sensor via the Stats tab") },
-                "Neither sensors dropdown or the overlay are showing up" to buildAnnotatedString {
-                    append("You need to have ")
-                    pushStringAnnotation(
-                        "click",
-                        "https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-8.0.34-windows-x64-installer"
-                    )
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append(".NET Core Framework")
-                    }
-                    pop()
-                    append(" installed")
+                "A sensor shows \"Not detected on this PC\"" to buildAnnotatedString {
+                    append("Nothing is wrong with the app: that piece of hardware does not publish that reading (some CPUs have no temperature sensor, some graphics cards no power draw). Uncheck it in Stats and the overlay skips it.")
                 },
-                "Having problems like crashes or still nothing showing up?" to buildAnnotatedString {
-                    append("Launch the app with ")
+                "The overlay is hidden by a specific game" to buildAnnotatedString {
+                    append("Switch the game to borderless or windowed mode. If that is not possible, turn on \"Borderless mode for games that hide the overlay\" in Settings.")
+                },
+                "Nothing shows up at all" to buildAnnotatedString {
+                    append("Run HTG Monitor as administrator. If that does not help, launch the app with ")
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                         append("--verbose (eg: htgmonitor.exe --verbose)")
                     }
-                    append(" params and ping us on our ")
-                    pushStringAnnotation("click", "https://discord.gg/phqwe89cvE")
+                    append(" and report the problem on ")
+                    pushStringAnnotation("click", Links.ISSUES)
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append("Discord Server")
+                        append("GitHub Issues")
                     }
                     pop()
-                    append(" or ")
-                    pushStringAnnotation("click", "https://github.com/htghuzaifa/HTG-Monitor/issues")
+                    append(" with the saved logs from Application Logs below.")
+                },
+                "Still has questions?" to buildAnnotatedString {
+                    append("Ask on ")
+                    pushStringAnnotation("click", Links.ISSUES)
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                         append("GitHub Issues")
                     }
                     pop()
                 },
-                "Still has questions?" to buildAnnotatedString {
-                    append("Join our ")
-                    pushStringAnnotation("click", "https://discord.gg/phqwe89cvE")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append("Discord Server")
-                    }
-                    pop()
-                }
             )
         }
 

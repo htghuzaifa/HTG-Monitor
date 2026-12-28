@@ -39,7 +39,6 @@ import app.htgmonitor.core.common.hardwaremonitor.detectSensors
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.core.designsystem.LocalTypography
 import app.htgmonitor.target.desktop.ui.AppTheme
-import app.htgmonitor.target.desktop.ui.components.RuntimeToast
 import app.htgmonitor.target.desktop.ui.components.SettingsTab
 import app.htgmonitor.target.desktop.ui.components.TopBar
 import app.htgmonitor.target.desktop.ui.components.UpdateToast
@@ -47,8 +46,6 @@ import app.htgmonitor.target.desktop.ui.settings.tabs.AppSettingsUi
 import app.htgmonitor.target.desktop.ui.settings.tabs.HelpSettingsUi
 import app.htgmonitor.target.desktop.ui.settings.tabs.stats.StatsUi
 import app.htgmonitor.target.desktop.ui.settings.tabs.style.StyleUi
-import app.htgmonitor.updater.AutoUpdater
-import app.htgmonitor.updater.UpdateState
 
 @Composable
 fun WindowScope.Settings(
@@ -60,7 +57,6 @@ fun WindowScope.Settings(
     onExitRequest: () -> Unit,
 ) = AppTheme(isDarkTheme) {
     val settingsState by viewModel.state.collectAsState(SettingsState())
-    val updaterState by AutoUpdater.state.collectAsState()
 
     if (settingsState.overlaySettings == null) {
         return@AppTheme
@@ -100,12 +96,7 @@ fun WindowScope.Settings(
                     )
                 }
 
-                if (updaterState !is UpdateState.NotAvailable && settingsState.isRuntimeAvailable) {
-                    UpdateToast()
-                }
-                if (!settingsState.isRuntimeAvailable) {
-                    RuntimeToast()
-                }
+                UpdateToast()
             }
         }
     }

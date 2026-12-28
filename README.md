@@ -35,8 +35,18 @@ HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, 
 - If your PC has more than one graphics card (for example a card plus the graphics built into the CPU), pick which one to show - or show both - under **Stats → GPU**.
 - Every stat can be switched off in **Stats** if you don't want it on the overlay.
 
+### Game safety
+- HTG Monitor never injects anything into a game: no DLLs, no hooks, no game memory access — so it carries no anti-cheat ban risk.
+- **Safe mode is the default:** the overlay is an ordinary always-on-top window and HTG Monitor never touches another program's window. It shows over windowed and borderless games, which every modern game offers.
+- Frame rates come from Intel PresentMon 2.6.1, which only reads the Windows event trace. Kernel anti-cheat protected titles may hide their frame rate from every monitoring tool — nothing is bypassed; the counter stays at 0.
+- Sensors are read with LibreHardwareMonitorLib. A few anti-cheats (Riot Vanguard, FACEIT) block the kernel driver it needs while they run; temperatures are then simply empty. That is a block, not a ban.
+- If one specific game hides the overlay, **Settings → "Borderless mode for games that hide the overlay"** turns the old behaviour back on. It changes that game's window style, so leave it off otherwise.
+
+### Updates
+- **Settings → Check for updates** (or the update notice) downloads the newest GitHub release, verifies its checksum and installs it with one click, restarting HTG Monitor into the new version. Any older version can update this way.
+
 ### Current Limitations
-- The overlay stays on top of fullscreen games by switching exclusive fullscreen titles to borderless windowed (can be turned off in app settings). Kernel anti-cheat protected titles may still refuse frame-rate tracing — nothing touches the game itself, it is an OS-level restriction.
+- Games running in true exclusive fullscreen cannot be covered by any overlay. Use borderless or windowed mode.
 - Given our mission is to look _good_ and _clean_ at the same time, we might hold on to release new features because we need time to think how to accommodate our UI. We can't just enable every possible sensor, sorry.
 
 ### Fullscreen & game support

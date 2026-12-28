@@ -65,8 +65,11 @@ class OverlaySettingsMigrationTest {
         assertTrue(settings.sensors.gpuConsumption.isEnabled)
         assertFalse(settings.sensors.cpuConsumption.isEnabled)
 
-        // and the new gpu selection starts in auto mode
+        // the new gpu selection starts in auto mode
         assertEquals("", settings.selectedGpuIdentifier)
+
+        // the old fullscreen "fix" touched other programs' windows; everyone moves to safe mode
+        assertFalse(settings.borderlessCompatibility)
     }
 
     @Test

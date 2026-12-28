@@ -20,7 +20,13 @@ data class OverlaySettings(
     val fontScale: Float = 1f,
     val pollingRate: Long = 500,
     val isLoggingEnabled: Boolean = false,
-    val fullscreenFix: Boolean = true,
+    /**
+     * Compatibility option, off by default. When on, the window style of the
+     * fullscreen game in front is changed to borderless so the overlay can
+     * stay visible on top of it. Off means safe mode: HTG Monitor never
+     * touches another program's window.
+     */
+    val borderlessCompatibility: Boolean = false,
     /**
      * Which GPU the overlay shows. Sensors are auto-detected, so this is the
      * only hardware choice: "" picks the main GPU automatically,
