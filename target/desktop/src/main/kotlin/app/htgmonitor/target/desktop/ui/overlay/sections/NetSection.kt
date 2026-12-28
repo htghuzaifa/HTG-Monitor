@@ -32,8 +32,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
-import app.htgmonitor.core.common.hardwaremonitor.getReading
 import app.htgmonitor.target.desktop.model.OverlaySettings
 import app.htgmonitor.target.desktop.ui.ColorTokens.Cyan
 import app.htgmonitor.target.desktop.ui.ColorTokens.OffWhite
@@ -42,15 +42,22 @@ import app.htgmonitor.target.desktop.ui.components.Pill
 import app.htgmonitor.target.desktop.ui.overlay.conditional
 
 @Composable
-internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorData) {
-    if (overlaySettings.sensors.upRate.isValid() || overlaySettings.sensors.downRate.isValid()) {
+internal fun NetSection(
+    overlaySettings: OverlaySettings,
+    data: HardwareMonitorData,
+    detected: DetectedSensors,
+) {
+    val showDown = overlaySettings.sensors.downRate.isEnabled && detected.netDown != null
+    val showUp = overlaySettings.sensors.upRate.isEnabled && detected.netUp != null
+
+    if (showDown || showUp) {
         if (overlaySettings.isHorizontal) {
             Pill(
                 title = "NET",
                 isHorizontal = true,
             ) {
-                if (overlaySettings.sensors.downRate.isValid()) {
-                    val dlRate = data.getReading(overlaySettings.sensors.downRate.customReadingId)?.Value ?: 0f
+                if (showDown) {
+                    val dlRate = detected.netDown!!.Value
                     Row(verticalAlignment = Alignment.Bottom) {
                         Icon(
                             painterResource("icons/arrow_down.svg"),
@@ -61,8 +68,8 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                     }
                 }
 
-                if (overlaySettings.sensors.upRate.isValid()) {
-                    val upRate = data.getReading(overlaySettings.sensors.upRate.customReadingId)?.Value ?: 0f
+                if (showUp) {
+                    val upRate = detected.netUp!!.Value
                     Row(verticalAlignment = Alignment.Bottom) {
                         Icon(
                             painterResource("icons/arrow_down.svg"),
@@ -74,7 +81,7 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                 }
 
                 if (overlaySettings.netGraph) {
-                    NetGraph(data = data, isHorizontal = true, overlaySettings = overlaySettings)
+                    NetGraph(data = data, isHorizontal = true, overlaySettings = overlaySettings, detected = detected)
                 }
             }
         } else {
@@ -101,8 +108,8 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                     )
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (overlaySettings.sensors.downRate.isValid()) {
-                            val dlRate = data.getReading(overlaySettings.sensors.downRate.customReadingId)?.Value ?: 0f
+                        if (showDown) {
+                            val dlRate = detected.netDown!!.Value
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Icon(
                                     painterResource("icons/arrow_down.svg"),
@@ -113,8 +120,8 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                             }
                         }
 
-                        if (overlaySettings.sensors.upRate.isValid()) {
-                            val upRate = data.getReading(overlaySettings.sensors.upRate.customReadingId)?.Value ?: 0f
+                        if (showUp) {
+                            val upRate = detected.netUp!!.Value
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Icon(
                                     painterResource("icons/arrow_down.svg"),
@@ -128,7 +135,7 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
                 }
 
                 if (overlaySettings.netGraph) {
-                    NetGraph(data = data, isHorizontal = false, overlaySettings = overlaySettings)
+                    NetGraph(data = data, isHorizontal = false, overlaySettings = overlaySettings, detected = detected)
                 }
             }
         }
@@ -136,7 +143,12 @@ internal fun NetSection(overlaySettings: OverlaySettings, data: HardwareMonitorD
 }
 
 @Composable
-private fun NetGraph(data: HardwareMonitorData, isHorizontal: Boolean, overlaySettings: OverlaySettings) {
+private fun NetGraph(
+    data: HardwareMonitorData,
+    isHorizontal: Boolean,
+    overlaySettings: OverlaySettings,
+    detected: DetectedSensors,
+) {
     if (!overlaySettings.sensors.upRate.isEnabled && !overlaySettings.sensors.downRate.isEnabled) return
 
     val largestUp = remember { mutableFloatStateOf(0f) }
@@ -163,8 +175,8 @@ private fun NetGraph(data: HardwareMonitorData, isHorizontal: Boolean, overlaySe
     }
 
     LaunchedEffect(data) {
-        val dlRate = data.getReading(overlaySettings.sensors.downRate.customReadingId)?.Value ?: 0f
-        val upRate = data.getReading(overlaySettings.sensors.upRate.customReadingId)?.Value ?: 0f
+        val dlRate = detected.netDown?.Value ?: 0f
+        val upRate = detected.netUp?.Value ?: 0f
 
         upRatePoints.add((upRate / largestUp.floatValue.coerceAtLeast(1f)).coerceIn(0f, 1f))
         downRatePoints.add((dlRate / largestDown.floatValue + .2f).coerceIn(0f, 1f))
@@ -188,10 +200,10 @@ private fun NetGraph(data: HardwareMonitorData, isHorizontal: Boolean, overlaySe
             val downRateZip = downRatePoints.zipWithNext()
 
             drawIntoCanvas { canvas ->
-                if (overlaySettings.sensors.upRate.isEnabled) {
+                if (overlaySettings.sensors.upRate.isEnabled && detected.netUp != null) {
                     drawLine(upRateZip, listSize, canvas, upRatePaint)
                 }
-                if (overlaySettings.sensors.downRate.isEnabled) {
+                if (overlaySettings.sensors.downRate.isEnabled && detected.netDown != null) {
                     drawLine(downRateZip, listSize, canvas, downRatePaint)
                 }
             }

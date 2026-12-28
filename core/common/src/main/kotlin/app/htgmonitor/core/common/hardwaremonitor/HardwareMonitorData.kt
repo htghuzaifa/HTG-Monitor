@@ -74,15 +74,7 @@ data class HardwareMonitorData(
     }
 }
 
-fun HardwareMonitorData.gpuReadings() = readings("GPU")
-fun HardwareMonitorData.cpuReadings() = readings("CPU")
-fun HardwareMonitorData.networkReadings() = readings("/nic/")
-fun HardwareMonitorData.readings(namePart: String): List<HardwareMonitorData.Sensor> {
-    return Sensors.filter { it.Identifier.contains(namePart, true) || it.Name.contains(namePart, true) }
-        .sortedBy { it.SensorType }
-}
 fun HardwareMonitorData.getReading(identifier: String) = Sensors.firstOrNull { it.Identifier == identifier }
-fun HardwareMonitorData.getReading(identifier: String, namePart: String) = Sensors.firstOrNull { it.Identifier == identifier && it.Name.contains(namePart, true) }
 
 val HardwareMonitorData.FPS: Int
     get() = (1000f / (getReading("/presentmon/frametime")?.Value ?: 1f)).toInt()

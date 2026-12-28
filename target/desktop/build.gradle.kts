@@ -47,6 +47,14 @@ sourceSets {
     }
 }
 
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
 compose.desktop {
     application {
 

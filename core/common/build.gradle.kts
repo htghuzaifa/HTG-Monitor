@@ -10,6 +10,8 @@ repositories {
 dependencies {
     implementation(libs.kotlinx.serialization)
     implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(kotlin("test"))
 }
 
 tasks.test {

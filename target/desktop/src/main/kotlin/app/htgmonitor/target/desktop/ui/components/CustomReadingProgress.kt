@@ -9,12 +9,12 @@ import app.htgmonitor.target.desktop.model.OverlaySettings
 internal fun CustomReadingProgress(
     data: HardwareMonitorData,
     label: (Float) -> String,
-    customReadingId: String,
+    readingId: String,
     progressType: OverlaySettings.ProgressType,
     progressUnit: String,
     boundaries: OverlaySettings.Sensor.GraphSensor.Boundaries
 ) {
-    val reading = data.getReading(customReadingId)
+    val reading = data.getReading(readingId)
     val value = (reading?.Value ?: 1f).coerceAtLeast(1f)
 
     Progress(

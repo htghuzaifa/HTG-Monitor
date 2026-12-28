@@ -35,9 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.htgmonitor.core.common.hardwaremonitor.cpuReadings
-import app.htgmonitor.core.common.hardwaremonitor.gpuReadings
-import app.htgmonitor.core.common.hardwaremonitor.networkReadings
+import app.htgmonitor.core.common.hardwaremonitor.detectSensors
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.core.designsystem.LocalTypography
 import app.htgmonitor.target.desktop.ui.AppTheme
@@ -196,8 +194,8 @@ private fun TabContent(
             onOptionsToggle = {
                 viewModel.onEvent(SettingsEvent.OptionsToggle(it))
             },
-            onCustomSensorSelect = { sensorType, sensorId ->
-                viewModel.onEvent(SettingsEvent.CustomSensorSelect(sensorType, sensorId))
+            onGpuSourceSelect = {
+                viewModel.onEvent(SettingsEvent.GpuSourceSelect(it))
             },
             onFpsApplicationSelect = {
                 viewModel.onEvent(SettingsEvent.FpsApplicationSelect(it))
@@ -205,10 +203,7 @@ private fun TabContent(
             onOnePercentLowToggle = {
                 viewModel.onEvent(SettingsEvent.OnePercentLowToggle(it))
             },
-            getCpuSensorReadings = { settingsState.hardwareData?.cpuReadings() ?: emptyList() },
-            getGpuSensorReadings = { settingsState.hardwareData?.gpuReadings() ?: emptyList() },
-            getNetworkSensorReadings = { settingsState.hardwareData?.networkReadings() ?: emptyList() },
-            getHardwareSensors = { settingsState.hardwareData?.Hardwares ?: emptyList() },
+            getDetectedSensors = { settingsState.hardwareData?.detectSensors() },
             getPresentMonApps = { settingsState.hardwareData?.PresentMonApps ?: emptyList() },
             onBoundaryChange = { sensorType, boundaries ->
                 viewModel.onEvent(SettingsEvent.BoundarySet(sensorType, boundaries))
@@ -222,7 +217,6 @@ private fun TabContent(
                     SensorType.GpuTemp -> settingsState.overlaySettings.sensors.gpuTemp
                     SensorType.GpuUsage -> settingsState.overlaySettings.sensors.gpuUsage
                     SensorType.VramUsage -> settingsState.overlaySettings.sensors.vramUsage
-                    SensorType.TotalVramUsed -> settingsState.overlaySettings.sensors.totalVramUsed
                     SensorType.RamUsage -> settingsState.overlaySettings.sensors.ramUsage
                     SensorType.UpRate -> settingsState.overlaySettings.sensors.upRate
                     SensorType.DownRate -> settingsState.overlaySettings.sensors.downRate

@@ -13,10 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.core.common.hardwaremonitor.FPS1Low
 import app.htgmonitor.core.common.hardwaremonitor.FPSAverage
 import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
-import app.htgmonitor.core.common.hardwaremonitor.getReading
+import app.htgmonitor.core.common.hardwaremonitor.selectedGpus
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.target.desktop.model.OverlaySettings
 
@@ -25,7 +26,13 @@ import app.htgmonitor.target.desktop.model.OverlaySettings
  * temperatures. Intended for corner placement with a tiny screen footprint.
  */
 @Composable
-internal fun CompactOverlay(data: HardwareMonitorData, overlaySettings: OverlaySettings) {
+internal fun CompactOverlay(
+    data: HardwareMonitorData,
+    overlaySettings: OverlaySettings,
+    detected: DetectedSensors,
+) {
+    val gpus = detected.selectedGpus(overlaySettings.selectedGpuIdentifier)
+
     Row(
         modifier = Modifier
             .padding(16.dp)
@@ -56,27 +63,28 @@ internal fun CompactOverlay(data: HardwareMonitorData, overlaySettings: OverlayS
             }
         }
 
-        if (overlaySettings.sensors.gpuTemp.isValid()) {
-            CompactReading(
-                data = data,
-                label = "GPU",
-                readingId = overlaySettings.sensors.gpuTemp.customReadingId,
-            )
+        gpus.forEachIndexed { index, gpu ->
+            val temp = gpu.temp
+            if (overlaySettings.sensors.gpuTemp.isEnabled && temp != null) {
+                CompactReading(
+                    label = if (index == 0) "GPU" else "GPU${index + 1}",
+                    temperature = temp.Value,
+                )
+            }
         }
 
-        if (overlaySettings.sensors.cpuTemp.isValid()) {
+        val cpuTemp = detected.cpuTemp
+        if (overlaySettings.sensors.cpuTemp.isEnabled && cpuTemp != null) {
             CompactReading(
-                data = data,
                 label = "CPU",
-                readingId = overlaySettings.sensors.cpuTemp.customReadingId,
+                temperature = cpuTemp.Value,
             )
         }
     }
 }
 
 @Composable
-private fun CompactReading(data: HardwareMonitorData, label: String, readingId: String) {
-    val value = data.getReading(readingId)?.Value?.toInt() ?: 0
+private fun CompactReading(label: String, temperature: Float) {
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
             text = label,
@@ -88,7 +96,7 @@ private fun CompactReading(data: HardwareMonitorData, label: String, readingId: 
             modifier = Modifier.padding(end = 3.dp, bottom = 1.dp),
         )
         Text(
-            text = "$value",
+            text = "${temperature.toInt()}",
             color = Color.White,
             fontSize = 12.sp,
             lineHeight = 0.sp,

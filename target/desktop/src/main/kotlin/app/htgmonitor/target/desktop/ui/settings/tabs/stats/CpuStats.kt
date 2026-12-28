@@ -2,16 +2,14 @@ package app.htgmonitor.target.desktop.ui.settings.tabs.stats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
+import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.target.desktop.model.OverlaySettings
 import app.htgmonitor.target.desktop.ui.components.CheckboxWithLabel
 import app.htgmonitor.target.desktop.ui.components.SensorBoundaryInput
-import app.htgmonitor.target.desktop.ui.components.dropdown.SensorReadingDropdownMenu
 import app.htgmonitor.target.desktop.ui.components.section.CustomBodyCheckboxSection
 import app.htgmonitor.target.desktop.ui.settings.CheckboxSectionOption
 import app.htgmonitor.target.desktop.ui.settings.SectionType
@@ -20,10 +18,9 @@ import app.htgmonitor.target.desktop.ui.settings.SensorType
 @Composable
 internal fun CpuStats(
     availableOptions: List<CheckboxSectionOption>,
+    detectedSensors: DetectedSensors?,
     onSectionSwitchToggle: (SectionType, Boolean) -> Unit,
     onOptionsToggle: (CheckboxSectionOption) -> Unit,
-    getCpuSensorReadings: () -> List<HardwareMonitorData.Sensor>,
-    onCustomSensorSelect: (SensorType, String) -> Unit,
     onBoundaryChange: (SensorType, OverlaySettings.Sensor.GraphSensor.Boundaries) -> Unit,
     getSensor: (SensorType) -> OverlaySettings.Sensor,
 ) {
@@ -34,29 +31,31 @@ internal fun CpuStats(
         body = { options ->
             Column(modifier = Modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 options.forEach { option ->
-                    val readings = getCpuSensorReadings().filter { it.SensorType == option.dataType }.takeIf { it.isNotEmpty() } ?: getCpuSensorReadings()
+                    val detected = when (option.type) {
+                        SensorType.CpuTemp -> detectedSensors?.cpuTemp != null
+                        SensorType.CpuUsage -> detectedSensors?.cpuUsage != null
+                        SensorType.CpuConsumption -> detectedSensors?.cpuPower != null
+                        else -> true
+                    }
 
-                    Column(horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxWidth()) {
+                    Column(horizontalAlignment = Alignment.Start) {
                         CheckboxWithLabel(
                             label = option.name,
                             onCheckedChange = { onOptionsToggle(option.copy(isSelected = !option.isSelected)) },
                             checked = option.isSelected,
                         )
-                        if (readings.isNotEmpty() && option.isSelected && option.useCustomSensor) {
-                            SensorReadingDropdownMenu(
-                                options = readings,
-                                onValueChanged = {
-                                    onCustomSensorSelect(option.type, it.Identifier)
-                                },
-                                selectedIndex = readings.indexOfFirst { it.Identifier == option.optionReadingId },
-                                label = "Sensor:",
-                                sensorName = option.name,
-                            )
-                            SensorBoundaryInput(
-                                sensor = getSensor(option.type),
-                                sensorType = option.type,
-                                onBoundaryChange = onBoundaryChange,
-                            )
+
+                        if (option.isSelected) {
+                            when {
+                                // hardware data not flowing yet - stay quiet
+                                detectedSensors == null -> Unit
+                                detected -> SensorBoundaryInput(
+                                    sensor = getSensor(option.type),
+                                    sensorType = option.type,
+                                    onBoundaryChange = onBoundaryChange,
+                                )
+                                else -> NotDetectedLabel()
+                            }
                         }
                     }
                 }

@@ -49,7 +49,7 @@ data class SettingsState(
 sealed class SettingsEvent {
     data class OptionsToggle(val data: CheckboxSectionOption) : SettingsEvent()
     data class SwitchToggle(val section: SectionType, val isEnabled: Boolean) : SettingsEvent()
-    data class CustomSensorSelect(val sensor: SensorType, val sensorId: String) : SettingsEvent()
+    data class GpuSourceSelect(val gpuIdentifier: String) : SettingsEvent()
     data class DisplaySelect(val displayIndex: Int) : SettingsEvent()
     data class OverlayPositionIndexSelect(val index: Int) : SettingsEvent()
     data class OverlayCustomPositionSelect(val offset: IntOffset, val isPositionLocked: Boolean) : SettingsEvent()
@@ -203,7 +203,7 @@ class SettingsViewModel : ViewModel() {
         when (event) {
             is SettingsEvent.OptionsToggle -> onOptionsToggle(event.data, this)
             is SettingsEvent.SwitchToggle -> onSwitchToggle(event.section, event.isEnabled, this)
-            is SettingsEvent.CustomSensorSelect -> onCustomSensorSelect(event.sensor, event.sensorId, this)
+            is SettingsEvent.GpuSourceSelect -> onGpuSourceSelect(event.gpuIdentifier, this)
             is SettingsEvent.DisplaySelect -> onDisplaySelect(event.displayIndex, this)
             is SettingsEvent.OverlayPositionIndexSelect -> onOverlayPositionIndexSelect(event.index, this)
             is SettingsEvent.OverlayCustomPositionSelect -> onOverlayCustomPositionSelect(event.offset, event.isPositionLocked, this)
@@ -328,7 +328,6 @@ class SettingsViewModel : ViewModel() {
 
             SensorType.Framerate -> settingsState.overlaySettings
             SensorType.Frametime -> settingsState.overlaySettings
-            SensorType.TotalVramUsed -> settingsState.overlaySettings
             SensorType.UpRate -> settingsState.overlaySettings
             SensorType.DownRate -> settingsState.overlaySettings
             SensorType.NetGraph -> settingsState.overlaySettings
@@ -452,94 +451,11 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
-    private fun onCustomSensorSelect(sensor: SensorType, sensorId: String, settingsState: SettingsState) {
+    private fun onGpuSourceSelect(gpuIdentifier: String, settingsState: SettingsState) {
         with(settingsState) {
-            val newSettings = when (sensor) {
-                SensorType.CpuTemp -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        cpuTemp = overlaySettings.sensors.cpuTemp.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.CpuUsage -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        cpuUsage = overlaySettings.sensors.cpuUsage.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.GpuTemp -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        gpuTemp = overlaySettings.sensors.gpuTemp.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.GpuUsage -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        gpuUsage = overlaySettings.sensors.gpuUsage.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.VramUsage -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        vramUsage = overlaySettings.sensors.vramUsage.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.TotalVramUsed -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        totalVramUsed = overlaySettings.sensors.totalVramUsed.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.UpRate -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        upRate = overlaySettings.sensors.upRate.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.DownRate -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        downRate = overlaySettings.sensors.downRate.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.CpuConsumption -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        cpuConsumption = overlaySettings.sensors.cpuConsumption.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.GpuConsumption -> overlaySettings?.copy(
-                    sensors = overlaySettings.sensors.copy(
-                        gpuConsumption = overlaySettings.sensors.gpuConsumption.copy(
-                            customReadingId = sensorId,
-                        )
-                    )
-                )
-
-                SensorType.Framerate -> overlaySettings
-                SensorType.Frametime -> overlaySettings
-                SensorType.RamUsage -> overlaySettings
-                SensorType.NetGraph -> overlaySettings
-            }
+            val newSettings = overlaySettings?.copy(
+                selectedGpuIdentifier = gpuIdentifier,
+            )
 
             OverlaySettingsRepository.setOverlaySettings(newSettings)
         }
@@ -691,8 +607,6 @@ class SettingsViewModel : ViewModel() {
                         )
                     )
                 )
-
-                SensorType.TotalVramUsed -> overlaySettings // cant disable total vram used
 
                 SensorType.NetGraph -> overlaySettings?.copy(netGraph = option.isSelected)
 

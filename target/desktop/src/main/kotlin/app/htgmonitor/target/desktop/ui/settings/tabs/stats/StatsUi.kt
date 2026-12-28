@@ -12,16 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
+import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.core.designsystem.LocalTypography
 import app.htgmonitor.target.desktop.model.OverlaySettings
 import app.htgmonitor.target.desktop.ui.components.KeyboardShortcutInfoLabel
-import app.htgmonitor.target.desktop.ui.components.section.DropdownSection
 import app.htgmonitor.target.desktop.ui.settings.CheckboxSectionOption
 import app.htgmonitor.target.desktop.ui.settings.SectionType
 import app.htgmonitor.target.desktop.ui.settings.SensorType
-import java.awt.GraphicsEnvironment
 
 internal fun List<CheckboxSectionOption>.filterOptions(vararg optionType: SensorType) =
     this.filter { source -> optionType.any { it == source.type } }
@@ -31,13 +29,10 @@ fun StatsUi(
     overlaySettings: OverlaySettings,
     onOptionsToggle: (CheckboxSectionOption) -> Unit,
     onSectionSwitchToggle: (SectionType, Boolean) -> Unit,
-    onCustomSensorSelect: (SensorType, String) -> Unit,
+    onGpuSourceSelect: (String) -> Unit,
     onFpsApplicationSelect: (String) -> Unit,
     onOnePercentLowToggle: (Boolean) -> Unit,
-    getCpuSensorReadings: () -> List<HardwareMonitorData.Sensor>,
-    getGpuSensorReadings: () -> List<HardwareMonitorData.Sensor>,
-    getNetworkSensorReadings: () -> List<HardwareMonitorData.Sensor>,
-    getHardwareSensors: () -> List<HardwareMonitorData.Hardware>,
+    getDetectedSensors: () -> DetectedSensors?,
     getPresentMonApps: () -> List<String>,
     onBoundaryChange: (SensorType, OverlaySettings.Sensor.GraphSensor.Boundaries) -> Unit,
     getSensor: (SensorType) -> OverlaySettings.Sensor,
@@ -46,6 +41,7 @@ fun StatsUi(
     verticalArrangement = Arrangement.spacedBy(16.dp)
 ) {
     val availableOptions = remember(overlaySettings) { checkboxSectionOptions(overlaySettings) }
+    val detectedSensors = getDetectedSensors()
 
     KeyboardShortcutInfoLabel()
 
@@ -61,20 +57,20 @@ fun StatsUi(
 
     GpuStats(
         availableOptions = availableOptions,
+        overlaySettings = overlaySettings,
+        detectedSensors = detectedSensors,
         onSectionSwitchToggle = onSectionSwitchToggle,
         onOptionsToggle = onOptionsToggle,
-        getGpuSensorReadings = getGpuSensorReadings,
-        onCustomSensorSelect = onCustomSensorSelect,
+        onGpuSourceSelect = onGpuSourceSelect,
         onBoundaryChange = onBoundaryChange,
         getSensor = getSensor,
     )
 
     CpuStats(
         availableOptions = availableOptions,
+        detectedSensors = detectedSensors,
         onSectionSwitchToggle = onSectionSwitchToggle,
         onOptionsToggle = onOptionsToggle,
-        getCpuSensorReadings = getCpuSensorReadings,
-        onCustomSensorSelect = onCustomSensorSelect,
         onBoundaryChange = onBoundaryChange,
         getSensor = getSensor,
     )
@@ -89,9 +85,6 @@ fun StatsUi(
         availableOptions = availableOptions,
         onSectionSwitchToggle = onSectionSwitchToggle,
         onOptionsToggle = onOptionsToggle,
-        onCustomSensorSelect = onCustomSensorSelect,
-        getNetworkSensorReadings = getNetworkSensorReadings,
-        getHardwareSensors = getHardwareSensors,
     )
 
     Text(
@@ -108,105 +101,65 @@ private fun checkboxSectionOptions(overlaySettings: OverlaySettings) = listOf(
         isSelected = overlaySettings.sensors.framerate.isEnabled,
         name = "Frame count",
         type = SensorType.Framerate,
-        dataType = HardwareMonitorData.SensorType.SmallData,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.frametime.isEnabled,
         name = "Frame time graph",
         type = SensorType.Frametime,
-        dataType = HardwareMonitorData.SensorType.Unknown,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.cpuTemp.isEnabled,
         name = "CPU temperature",
         type = SensorType.CpuTemp,
-        optionReadingId = overlaySettings.sensors.cpuTemp.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Temperature,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.cpuUsage.isEnabled,
         name = "CPU usage",
         type = SensorType.CpuUsage,
-        optionReadingId = overlaySettings.sensors.cpuUsage.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Load,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.cpuConsumption.isEnabled,
         name = "CPU consumption",
         type = SensorType.CpuConsumption,
-        optionReadingId = overlaySettings.sensors.cpuConsumption.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Power,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.gpuTemp.isEnabled,
         name = "GPU temperature",
         type = SensorType.GpuTemp,
-        optionReadingId = overlaySettings.sensors.gpuTemp.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Temperature,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.gpuUsage.isEnabled,
         name = "GPU usage",
         type = SensorType.GpuUsage,
-        optionReadingId = overlaySettings.sensors.gpuUsage.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Load,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.vramUsage.isEnabled,
         name = "VRAM usage",
         type = SensorType.VramUsage,
-        optionReadingId = overlaySettings.sensors.vramUsage.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Load,
-    ),
-    CheckboxSectionOption(
-        isSelected = overlaySettings.sensors.vramUsage.isEnabled,
-        name = "Total VRAM used",
-        type = SensorType.TotalVramUsed,
-        optionReadingId = overlaySettings.sensors.totalVramUsed.customReadingId,
-        useCustomSensor = true,
-        useCheckbox = false,
-        dataType = HardwareMonitorData.SensorType.SmallData,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.gpuConsumption.isEnabled,
         name = "GPU consumption",
         type = SensorType.GpuConsumption,
-        optionReadingId = overlaySettings.sensors.gpuConsumption.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Power,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.ramUsage.isEnabled,
         name = "RAM usage",
         type = SensorType.RamUsage,
-        dataType = HardwareMonitorData.SensorType.Load,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.downRate.isEnabled,
         name = "Receive speed",
         type = SensorType.DownRate,
-        optionReadingId = overlaySettings.sensors.downRate.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Throughput,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.sensors.upRate.isEnabled,
         name = "Send speed",
         type = SensorType.UpRate,
-        optionReadingId = overlaySettings.sensors.upRate.customReadingId,
-        useCustomSensor = true,
-        dataType = HardwareMonitorData.SensorType.Throughput,
     ),
     CheckboxSectionOption(
         isSelected = overlaySettings.netGraph,
         name = "Network graph",
         type = SensorType.NetGraph,
-        dataType = HardwareMonitorData.SensorType.Unknown,
     ),
 )

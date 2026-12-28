@@ -21,6 +21,13 @@ data class OverlaySettings(
     val pollingRate: Long = 500,
     val isLoggingEnabled: Boolean = false,
     val fullscreenFix: Boolean = true,
+    /**
+     * Which GPU the overlay shows. Sensors are auto-detected, so this is the
+     * only hardware choice: "" picks the main GPU automatically,
+     * [ALL_GPUS] ("*") shows every GPU, anything else is a specific GPU
+     * hardware identifier as reported by the monitor backend.
+     */
+    val selectedGpuIdentifier: String = "",
     val sensors: Sensors = Sensors(),
 ) {
     @Serializable
@@ -41,7 +48,6 @@ data class OverlaySettings(
         val gpuUsage: Sensor.GpuUsage = Sensor.GpuUsage(),
         val vramUsage: Sensor.VramUsage = Sensor.VramUsage(),
         val gpuConsumption: Sensor.GpuConsumption = Sensor.GpuConsumption(),
-        val totalVramUsed: Sensor.TotalVramUsed = Sensor.TotalVramUsed(),
         val ramUsage: Sensor.RamUsage = Sensor.RamUsage(),
         val upRate: Sensor.UpRate = Sensor.UpRate(),
         val downRate: Sensor.DownRate = Sensor.DownRate(),
@@ -51,11 +57,6 @@ data class OverlaySettings(
     @Immutable
     sealed class Sensor {
         abstract val isEnabled: Boolean
-        abstract val customReadingId: String
-
-        fun isValid(): Boolean {
-            return isEnabled && customReadingId.isNotBlank()
-        }
 
         @Serializable
         @Immutable
@@ -75,7 +76,6 @@ data class OverlaySettings(
         @Immutable
         data class Framerate(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             val onePercentLow: Boolean = true,
         ) : Sensor()
 
@@ -83,14 +83,12 @@ data class OverlaySettings(
         @Immutable
         data class Frametime(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = ""
         ) : Sensor()
 
         @Serializable
         @Immutable
         data class CpuTemp(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
@@ -98,7 +96,6 @@ data class OverlaySettings(
         @Immutable
         data class CpuUsage(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
@@ -106,14 +103,12 @@ data class OverlaySettings(
         @Immutable
         data class CpuConsumption(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
         ) : Sensor()
 
         @Serializable
         @Immutable
         data class GpuTemp(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
@@ -121,7 +116,6 @@ data class OverlaySettings(
         @Immutable
         data class GpuUsage(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
@@ -129,29 +123,19 @@ data class OverlaySettings(
         @Immutable
         data class VramUsage(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
         @Serializable
         @Immutable
-        data class TotalVramUsed(
-            override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
-        ) : Sensor()
-
-        @Serializable
-        @Immutable
         data class GpuConsumption(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
         ) : Sensor()
 
         @Serializable
         @Immutable
         data class RamUsage(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = "",
             override val boundaries: Boundaries = Boundaries(),
         ) : GraphSensor()
 
@@ -159,14 +143,12 @@ data class OverlaySettings(
         @Immutable
         data class UpRate(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = ""
         ) : Sensor()
 
         @Serializable
         @Immutable
         data class DownRate(
             override val isEnabled: Boolean = true,
-            override val customReadingId: String = ""
         ) : Sensor()
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,7 +25,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.core.common.hardwaremonitor.HardwareMonitorData
+import app.htgmonitor.core.common.hardwaremonitor.detectSensors
+import app.htgmonitor.core.common.hardwaremonitor.selectedGpus
 import app.htgmonitor.target.desktop.model.OverlaySettings
 import app.htgmonitor.target.desktop.ui.overlay.sections.CpuSection
 import app.htgmonitor.target.desktop.ui.overlay.sections.FpsSection
@@ -47,12 +51,14 @@ fun OverlayUi(
         return
     }
 
+    val detected = remember(data) { data.detectSensors() }
+
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * overlaySettings.fontScale)
     ) {
         when {
-            overlaySettings.isCompact -> CompactOverlay(data, overlaySettings)
+            overlaySettings.isCompact -> CompactOverlay(data, overlaySettings, detected)
 
             overlaySettings.isHorizontal -> Row(
                 modifier = Modifier
@@ -66,6 +72,7 @@ fun OverlayUi(
                 Content(
                     data,
                     overlaySettings = overlaySettings,
+                    detected = detected,
                 )
             }
 
@@ -80,6 +87,7 @@ fun OverlayUi(
                 Content(
                     data,
                     overlaySettings = overlaySettings,
+                    detected = detected,
                 )
             }
         }
@@ -87,17 +95,23 @@ fun OverlayUi(
 }
 
 @Composable
-fun Content(data: HardwareMonitorData, overlaySettings: OverlaySettings) {
+fun Content(data: HardwareMonitorData, overlaySettings: OverlaySettings, detected: DetectedSensors) {
+    val gpus = remember(detected, overlaySettings.selectedGpuIdentifier) {
+        detected.selectedGpus(overlaySettings.selectedGpuIdentifier)
+    }
+
     if (overlaySettings.isHorizontal) {
         Row(
             modifier = Modifier.fillMaxHeight(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FpsSection(overlaySettings, data)
-            GpuSection(overlaySettings, data)
-            CpuSection(overlaySettings, data)
+            gpus.forEachIndexed { index, gpu ->
+                GpuSection(overlaySettings, data, gpu, title = gpuTitle(index))
+            }
+            CpuSection(overlaySettings, data, detected)
             RamSection(overlaySettings, data)
-            NetSection(overlaySettings, data)
+            NetSection(overlaySettings, data, detected)
         }
     } else {
         Column(
@@ -107,10 +121,12 @@ fun Content(data: HardwareMonitorData, overlaySettings: OverlaySettings) {
             Layout(
                 content = {
                     FpsSection(overlaySettings, data)
-                    GpuSection(overlaySettings, data)
-                    CpuSection(overlaySettings, data)
+                    gpus.forEachIndexed { index, gpu ->
+                        GpuSection(overlaySettings, data, gpu, title = gpuTitle(index))
+                    }
+                    CpuSection(overlaySettings, data, detected)
                     RamSection(overlaySettings, data)
-                    NetSection(overlaySettings, data)
+                    NetSection(overlaySettings, data, detected)
                 },
                 measurePolicy = object : MeasurePolicy {
                     override fun MeasureScope.measure(
@@ -140,3 +156,7 @@ fun Content(data: HardwareMonitorData, overlaySettings: OverlaySettings) {
         }
     }
 }
+
+/** "GPU" when a single card is shown, "GPU" + "GPU2" when both are. */
+private fun gpuTitle(index: Int): String =
+    if (index == 0) "GPU" else "GPU${index + 1}"

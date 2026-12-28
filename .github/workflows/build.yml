@@ -82,11 +82,10 @@ jobs:
         @"
         HTG Monitor ${env:GITHUB_REF_NAME}
 
-        - FPS is now shown as a true rolling average instead of a single-frame value, so one dropped frame no longer makes the counter jump.
-        - New 1% low FPS metric (the standard stutter indicator), shown under the FPS count. Toggle it in Stats -> FPS.
-        - Frametime readout and graph now use averaged values for the same smoothness.
-        - New compact overlay layout: a single line with FPS, 1% low and GPU/CPU temperatures, for a minimal screen footprint (Style -> Orientation).
-        - New overlay text size setting, 80%-140%, for high-resolution displays (Style -> Text size).
+        - Hardware is now detected automatically. The overlay works out of the box - no more picking sensors from dropdowns.
+        - The only hardware choice left: if your PC has two graphics cards (like integrated + dedicated), pick which one to show - or show both - in Stats -> GPU.
+        - Uncheck any stat in Stats to hide it from the overlay, as before.
+        - VRAM usage now also works on GPUs that only report used/total memory, not just utilization.
         - Existing configurations upgrade automatically; nothing to reconfigure.
 
         Pick the download that suits you:
