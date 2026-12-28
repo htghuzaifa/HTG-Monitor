@@ -30,6 +30,11 @@ HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, 
 - No fluorescent numbers with Arial 12
 - Doesn't mess with your power profile or fan setup
 
+### Setup
+- None, really. HTG Monitor detects your CPU, graphics card(s), memory and network adapter on its own and the overlay works the moment you start it.
+- If your PC has more than one graphics card (for example a card plus the graphics built into the CPU), pick which one to show - or show both - under **Stats → GPU**.
+- Every stat can be switched off in **Stats** if you don't want it on the overlay.
+
 ### Current Limitations
 - The overlay stays on top of fullscreen games by switching exclusive fullscreen titles to borderless windowed (can be turned off in app settings). Kernel anti-cheat protected titles may still refuse frame-rate tracing — nothing touches the game itself, it is an OS-level restriction.
 - Given our mission is to look _good_ and _clean_ at the same time, we might hold on to release new features because we need time to think how to accommodate our UI. We can't just enable every possible sensor, sorry.

@@ -3,37 +3,49 @@ package app.htgmonitor.core.common.hardwaremonitor
 /**
  * Automatic hardware detection.
  *
- * The monitor backend reports one flat list of hardware entries and sensors.
- * Users should never have to pick their "CPU Package temperature" from a
- * dropdown - this file figures out the best sensor for every stat the
- * overlay can show.
+ * The monitor backend reports one flat list of hardware entries and sensors
+ * (LibreHardwareMonitor). Users should never have to pick their "CPU Package
+ * temperature" from a dropdown - this file figures out the best sensor for
+ * every stat the overlay can show.
  *
- * Sensor names are sanitized on the backend (non alphanumeric characters are
- * replaced with underscores), so all matching happens on a normalized form:
- * lowercase with everything that is not a letter or digit removed.
- * "Core (Tctl/Tdie)" and "core_tctl_tdie" therefore both normalize to
- * "coretctldie".
+ * Two properties of the backend shape this code:
+ *
+ *  - Sensor and hardware names are sanitized before they are sent (every
+ *    character that is not a letter, digit, space, dot or underscore becomes
+ *    an underscore), so "Core (Tdie)" arrives as "Core _Tdie_". All matching
+ *    therefore happens on a normalized form: lowercase, letters and digits
+ *    only.
+ *
+ *  - The backend does not guarantee any sensor order (it keeps them in a
+ *    hash set). Ties are broken by the sensor's own index, which the driver
+ *    assigns in a meaningful order (index 0 is the primary sensor), so the
+ *    result is the same on every run.
  */
 
 data class DetectedGpu(
     val hardware: HardwareMonitorData.Hardware,
     val temp: HardwareMonitorData.Sensor?,
     val usage: HardwareMonitorData.Sensor?,
-    /** VRAM utilization in percent as a Load sensor ("GPU Memory" on NVIDIA). */
+    /** VRAM utilization in percent as a Load sensor ("GPU Memory"), when the driver reports one. */
     val vramUsage: HardwareMonitorData.Sensor?,
-    /** Used VRAM in MB as a SmallData sensor ("GPU Memory Used"). */
+    /** Used VRAM in MB. */
     val vramUsed: HardwareMonitorData.Sensor?,
-    /** Total VRAM in MB as a SmallData sensor ("GPU Memory Total"). */
+    /** Total VRAM in MB (the shared memory limit for integrated GPUs). */
     val vramTotal: HardwareMonitorData.Sensor?,
     val power: HardwareMonitorData.Sensor?,
+    /** True for graphics built into the CPU. */
+    val isIntegrated: Boolean,
 ) {
-    /** VRAM usage in percent, derived from used/total when no Load sensor exists. */
+    /**
+     * VRAM usage in percent. Used over total is exact and works the same on
+     * every vendor, so it is preferred; the driver's Load sensor is only the
+     * fallback when a GPU reports one without memory sizes.
+     */
     fun vramPercent(): Float? {
-        vramUsage?.let { return it.Value }
-        val used = vramUsed?.Value ?: return null
-        val total = vramTotal?.Value ?: return null
-        if (total <= 0f) return null
-        return (used / total) * 100f
+        val used = vramUsed?.Value
+        val total = vramTotal?.Value
+        if (used != null && total != null && total > 0f) return (used / total) * 100f
+        return vramUsage?.Value
     }
 }
 
@@ -41,7 +53,7 @@ data class DetectedSensors(
     val cpuTemp: HardwareMonitorData.Sensor?,
     val cpuUsage: HardwareMonitorData.Sensor?,
     val cpuPower: HardwareMonitorData.Sensor?,
-    /** All detected GPUs, ranked: the primary (main/dedicated) GPU first. */
+    /** Every detected GPU, ranked: the main (dedicated) one first. */
     val gpus: List<DetectedGpu>,
     val netDown: HardwareMonitorData.Sensor?,
     val netUp: HardwareMonitorData.Sensor?,
@@ -49,24 +61,30 @@ data class DetectedSensors(
     val primaryGpu: DetectedGpu? get() = gpus.firstOrNull()
 }
 
-/** Marker value for [OverlaySettings.selectedGpuIdentifier] meaning "show every GPU". */
+/** Marker value for the GPU selection meaning "show every GPU". */
 const val ALL_GPUS = "*"
 
 private fun String.normalized(): String = lowercase().filter { it.isLetterOrDigit() }
 
-private fun List<HardwareMonitorData.Sensor>.byName(
+/** The index the driver gave a sensor, e.g. 3 for "/gpu-nvidia/0/power/3". */
+private val HardwareMonitorData.Sensor.driverIndex: Int
+    get() = Identifier.substringAfterLast('/').toIntOrNull() ?: Int.MAX_VALUE
+
+/**
+ * Picks the best sensor of [type]: the first whose normalized name equals a
+ * priority, then the first that contains one, then (unless [fallback] is
+ * false) the sensor with the lowest driver index.
+ */
+private fun List<HardwareMonitorData.Sensor>.pick(
     type: HardwareMonitorData.SensorType,
     vararg priorities: String,
     exclude: List<String> = emptyList(),
-    /** When false, return null instead of the first sensor of the type. */
     fallback: Boolean = true,
 ): HardwareMonitorData.Sensor? {
     val candidates = filter { sensor ->
         sensor.SensorType == type && exclude.none { sensor.Name.normalized().contains(it) }
-    }
+    }.sortedBy { it.driverIndex }
 
-    // Exact name matches win over substring matches, so "Power" is preferred
-    // over "Board Power" when both exist.
     for (priority in priorities) {
         candidates.firstOrNull { it.Name.normalized() == priority }?.let { return it }
     }
@@ -82,22 +100,24 @@ fun HardwareMonitorData.detectSensors(): DetectedSensors {
     val network = detectNetwork()
 
     return DetectedSensors(
-        cpuTemp = cpuSensors.byName(
+        // Intel reports "CPU Package". Zen 2/3/4/5 report a single "Core (Tctl/Tdie)";
+        // first generation chips with a temperature offset report "Core (Tctl)" and
+        // the real temperature "Core (Tdie)" separately, so Tdie is preferred.
+        cpuTemp = cpuSensors.pick(
             HardwareMonitorData.SensorType.Temperature,
-            "cpupackage", "package", "tctldie", "tctl", "tmax",
+            "cpupackage", "coretdie", "tctldie", "tctl", "tdie", "tmax",
             exclude = listOf("distance"),
         ),
-        cpuUsage = cpuSensors.byName(
+        cpuUsage = cpuSensors.pick(
             HardwareMonitorData.SensorType.Load,
             "cputotal", "total",
         ),
-        cpuPower = cpuSensors.byName(
+        // Intel: "CPU Package". AMD Zen: "Package".
+        cpuPower = cpuSensors.pick(
             HardwareMonitorData.SensorType.Power,
-            "cpupackage", "packagepower", "package", "socpower", "coresvi2tfn",
+            "cpupackage", "package", "packagepower",
         ),
-        gpus = detectGpus().let { all ->
-            if (all.size > 1) all.sortedByRanking() else all
-        },
+        gpus = detectGpus().ranked(),
         netDown = network?.down,
         netUp = network?.up,
     )
@@ -119,6 +139,13 @@ private fun HardwareMonitorData.sensorsOf(hardwareIdentifier: String?): List<Har
     return Sensors.filter { it.HardwareIdentifier == hardwareIdentifier }
 }
 
+// Load sensors that are not the GPU's 3D workload: memory controller, video
+// engines, PCIe bus, and NVIDIA's "GPU Power" load sensors.
+private val gpuLoadNoise = listOf(
+    "memory", "video", "bus", "copy", "power", "overlay", "crypto", "scene",
+    "jpeg", "optical", "unknown", "encode", "decode", "processing",
+)
+
 private fun HardwareMonitorData.detectGpus(): List<DetectedGpu> {
     val gpuTypes = listOf(
         HardwareMonitorData.HardwareType.GpuNvidia,
@@ -128,53 +155,104 @@ private fun HardwareMonitorData.detectGpus(): List<DetectedGpu> {
 
     return Hardwares.filter { it.HardwareType in gpuTypes }.map { hardware ->
         val sensors = sensorsOf(hardware.Identifier)
+
+        // Dedicated memory is what a card has; integrated GPUs only report
+        // their shared (system RAM) usage.
+        val dedicatedUsed = sensors.pick(
+            HardwareMonitorData.SensorType.SmallData,
+            "gpumemoryused", "d3ddedicatedmemoryused",
+            fallback = false,
+        )
+        val dedicatedTotal = sensors.pick(
+            HardwareMonitorData.SensorType.SmallData,
+            "gpumemorytotal", "d3ddedicatedmemorytotal",
+            fallback = false,
+        )
+        val sharedUsed = sensors.pick(
+            HardwareMonitorData.SensorType.SmallData,
+            "d3dsharedmemoryused",
+            fallback = false,
+        )
+        val sharedTotal = sensors.pick(
+            HardwareMonitorData.SensorType.SmallData,
+            "d3dsharedmemorytotal",
+            fallback = false,
+        )
+        val (vramUsed, vramTotal) = when {
+            dedicatedUsed != null && dedicatedTotal != null -> dedicatedUsed to dedicatedTotal
+            sharedUsed != null && sharedTotal != null -> sharedUsed to sharedTotal
+            else -> (dedicatedUsed ?: sharedUsed) to (dedicatedTotal ?: sharedTotal)
+        }
+
         DetectedGpu(
             hardware = hardware,
-            temp = sensors.byName(
+            // NVIDIA/AMD/Intel Arc: "GPU Core". Intel integrated: "D3D 3D".
+            temp = sensors.pick(
                 HardwareMonitorData.SensorType.Temperature,
-                "gpucore", "gpu",
+                "gpucore", "gpu", "gpuhotspot",
             ),
-            usage = sensors.byName(
+            usage = sensors.pick(
                 HardwareMonitorData.SensorType.Load,
-                "gpucore", "d3d3d", "gpu3d", "gpu",
-                exclude = listOf("memory", "video", "compute", "bus", "copy"),
+                "gpucore", "d3d3d",
+                exclude = gpuLoadNoise,
             ),
-            vramUsage = sensors.byName(
+            vramUsage = sensors.pick(
                 HardwareMonitorData.SensorType.Load,
                 "gpumemory", "memory",
-                exclude = listOf("controller", "bandwidth"),
+                exclude = listOf("controller", "read", "write", "bandwidth"),
                 fallback = false,
             ),
-            vramUsed = sensors.byName(
-                HardwareMonitorData.SensorType.SmallData,
-                "memoryused", "memory",
-                exclude = listOf("free", "total"),
-            ),
-            vramTotal = sensors.byName(
-                HardwareMonitorData.SensorType.SmallData,
-                "memorytotal", "memory",
-                exclude = listOf("free", "used"),
-            ),
-            power = sensors.byName(
+            vramUsed = vramUsed,
+            vramTotal = vramTotal,
+            // NVIDIA, AMD and Intel Arc: "GPU Package". Intel integrated: "GPU Power".
+            power = sensors.pick(
                 HardwareMonitorData.SensorType.Power,
-                "power", "boardpower", "totalpower",
+                "gpupackage", "gpupower", "boardpower", "ppt", "totalpower", "power",
+                exclude = listOf("pin", "connector"),
             ),
+            isIntegrated = hardware.looksIntegrated(),
         )
     }
 }
 
 /**
- * Rank GPUs so that the main (dedicated) one comes first: a discrete card
- * beats an integrated GPU, and bigger VRAM breaks ties between equals.
+ * Rank GPUs so the main one comes first. A card that reports nothing (driver
+ * problem) loses to one that works; otherwise dedicated beats integrated,
+ * then more memory. The identifier is the final tie-break so the result
+ * never depends on the order the backend listed the hardware in.
  */
-private fun List<DetectedGpu>.sortedByRanking(): List<DetectedGpu> = sortedWith(
-    compareByDescending<DetectedGpu> { it.isDedicated }
+private fun List<DetectedGpu>.ranked(): List<DetectedGpu> = sortedWith(
+    compareByDescending<DetectedGpu> { it.temp != null || it.usage != null }
+        .thenByDescending { !it.isIntegrated }
         .thenByDescending { it.vramTotal?.Value ?: 0f }
+        .thenBy { it.hardware.Identifier }
 )
 
-private val DetectedGpu.isDedicated: Boolean
-    get() = hardware.HardwareType != HardwareMonitorData.HardwareType.GpuIntel ||
-        hardware.Name.normalized().contains("arc")
+private fun HardwareMonitorData.Hardware.looksIntegrated(): Boolean {
+    if ("integrated" in Identifier.lowercase()) return true // LibreHardwareMonitor: /gpu-intel-integrated/...
+
+    val name = Name.normalized()
+    // Every Intel GPU that is not an Arc is built into the CPU.
+    if (HardwareType == HardwareMonitorData.HardwareType.GpuIntel) return "arc" !in name
+
+    return isAmdIntegrated(name)
+}
+
+/**
+ * AMD names its integrated graphics after the APU ("Radeon Graphics",
+ * "Radeon 780M", "Radeon RX Vega 8 Graphics") while every modern card is an
+ * "RX" model ("Radeon RX 7900 XTX").
+ */
+private fun isAmdIntegrated(name: String): Boolean {
+    if ("radeon" !in name) return false
+
+    Regex("vega(\\d+)").find(name)?.groupValues?.get(1)?.toIntOrNull()?.let { model ->
+        return model in 1..20 // Vega 8/10/11 are APUs, Vega 56/64 are cards
+    }
+    if ("rx" in name) return false
+
+    return "graphics" in name || Regex("\\d{3,4}m").containsMatchIn(name)
+}
 
 private data class NicCandidate(
     val index: Int,
@@ -184,10 +262,11 @@ private data class NicCandidate(
     val nameRank: Int,
 )
 
+/** Adapters that are software constructs rather than a physical port. */
 private val virtualNicKeywords = listOf(
-    "virtual", "loopback", "wanminiport", "tunnel", "hyperv", "vmware",
-    "virtualbox", "bluetooth", "wifidirect", "npcap", "racend", "teredo",
-    "isatap", "6to4", "debug",
+    "virtual", "loopback", "miniport", "tunnel", "hyperv", "vmware", "virtualbox",
+    "bluetooth", "wifidirect", "npcap", "racend", "debug", "teredo", "isatap", "6to4",
+    "tapwindows", "wintun", "openvpn", "vpn", "rasasync", "multiplexor", "kmtest", "packetscheduler",
 )
 
 private fun HardwareMonitorData.detectNetwork(): NicCandidate? {
@@ -198,11 +277,11 @@ private fun HardwareMonitorData.detectNetwork(): NicCandidate? {
             if (virtualNicKeywords.any { name.contains(it) }) return@forEachIndexed
 
             val sensors = sensorsOf(hardware.Identifier)
-            val down = sensors.byName(HardwareMonitorData.SensorType.Throughput, "download", fallback = false)
+            val down = sensors.pick(HardwareMonitorData.SensorType.Throughput, "download", fallback = false)
                 ?: return@forEachIndexed
-            val up = sensors.byName(HardwareMonitorData.SensorType.Throughput, "upload", fallback = false)
+            val up = sensors.pick(HardwareMonitorData.SensorType.Throughput, "upload", fallback = false)
                 ?: return@forEachIndexed
-            val downloaded = sensors.byName(HardwareMonitorData.SensorType.Data, "datadownloaded")?.Value ?: 0f
+            val downloaded = sensors.pick(HardwareMonitorData.SensorType.Data, "datadownloaded", fallback = false)?.Value ?: 0f
 
             val nameRank = when {
                 name.contains("ethernet") || name.contains("gbe") -> 0

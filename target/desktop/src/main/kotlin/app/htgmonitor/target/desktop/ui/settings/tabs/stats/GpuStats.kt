@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.htgmonitor.core.common.hardwaremonitor.ALL_GPUS
+import app.htgmonitor.core.common.hardwaremonitor.DetectedGpu
 import app.htgmonitor.core.common.hardwaremonitor.DetectedSensors
 import app.htgmonitor.core.designsystem.LocalColorScheme
 import app.htgmonitor.core.designsystem.LocalTypography
@@ -48,10 +50,11 @@ internal fun GpuStats(
                 // The only hardware choice users get: which GPU to show when
                 // the machine has more than one (e.g. integrated + dedicated).
                 if (gpus.size > 1) {
+                    val gpuLabels = remember(gpus) { gpuSourceLabels(gpus) }
                     val gpuOptions = buildList {
                         add("Auto (recommended)")
-                        gpus.forEach { add(it.hardware.Name) }
-                        add("Show both")
+                        addAll(gpuLabels)
+                        add(if (gpus.size > 2) "Show all" else "Show both")
                     }
 
                     val selectedIndex = when (overlaySettings.selectedGpuIdentifier) {
@@ -85,7 +88,7 @@ internal fun GpuStats(
                     val detected = when (option.type) {
                         SensorType.GpuTemp -> gpu?.temp != null
                         SensorType.GpuUsage -> gpu?.usage != null
-                        SensorType.VramUsage -> gpu?.vramUsed != null || gpu?.vramUsage != null
+                        SensorType.VramUsage -> gpu?.vramPercent() != null
                         SensorType.GpuConsumption -> gpu?.power != null
                         else -> true
                     }
@@ -114,6 +117,21 @@ internal fun GpuStats(
             }
         }
     )
+}
+
+/**
+ * Drop-down label for every GPU: its name, marked when it is built into the
+ * CPU, and numbered when two cards share the same name.
+ */
+internal fun gpuSourceLabels(gpus: List<DetectedGpu>): List<String> {
+    return gpus.mapIndexed { index, gpu ->
+        val name = gpu.hardware.Name
+        buildString {
+            append(name)
+            if (gpus.count { it.hardware.Name == name } > 1) append(" #${index + 1}")
+            if (gpu.isIntegrated) append(" (integrated)")
+        }
+    }
 }
 
 @Composable

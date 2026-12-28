@@ -39,7 +39,9 @@ data class HardwareMonitorData(
         EmbeddedController(10),
         Psu(11),
         Battery(12),
-        Unknown(13);
+        PowerMonitor(13),
+        /** Not a backend value; used for anything newer than this app knows. */
+        Unknown(-1);
 
         companion object {
             fun fromValue(value: Int): HardwareType = entries.firstOrNull { it.value == value } ?: Unknown
@@ -63,9 +65,13 @@ data class HardwareMonitorData(
         SmallData(13),
         Throughput(14),
         TimeSpan(15),
-        Energy(16),
-        Noise(17),
-        Unknown(18)
+        Timing(16),
+        Energy(17),
+        Noise(18),
+        Conductivity(19),
+        Humidity(20),
+        /** Not a backend value; used for anything newer than this app knows. */
+        Unknown(-1)
         ;
 
         companion object {
@@ -91,8 +97,17 @@ val HardwareMonitorData.FPS1Low: Int
 val HardwareMonitorData.FrametimeAverage: Float
     get() = getReading("/presentmon/frametime_avg")?.Value?.coerceAtLeast(0f) ?: Frametime
 
+/**
+ * Physical memory sensor by name. The backend also reports a "Memory Used"
+ * sensor for virtual memory (page file included), which is listed first, so
+ * the physical "Total Memory" hardware (/ram) is matched explicitly.
+ */
+fun HardwareMonitorData.ramSensor(name: String): HardwareMonitorData.Sensor? =
+    Sensors.firstOrNull { it.HardwareIdentifier.equals("/ram", ignoreCase = true) && it.Name == name }
+        ?: Sensors.firstOrNull { it.Name == name }
+
 val HardwareMonitorData.RamUsage: Float
-    get() = Sensors.firstOrNull { it.Name == "Memory Used" }?.Value?.coerceAtLeast(1f) ?: 1f
+    get() = ramSensor("Memory Used")?.Value?.coerceAtLeast(1f) ?: 1f
 
 val HardwareMonitorData.RamUsagePercent: Float
-    get() = RamUsage / (RamUsage + (Sensors.firstOrNull { it.Name == "Memory Available" }?.Value?.coerceAtLeast(1f) ?: 1f))
+    get() = RamUsage / (RamUsage + (ramSensor("Memory Available")?.Value?.coerceAtLeast(1f) ?: 1f))

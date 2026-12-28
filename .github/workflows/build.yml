@@ -82,10 +82,16 @@ jobs:
         @"
         HTG Monitor ${env:GITHUB_REF_NAME}
 
-        - Hardware is now detected automatically. The overlay works out of the box - no more picking sensors from dropdowns.
-        - The only hardware choice left: if your PC has two graphics cards (like integrated + dedicated), pick which one to show - or show both - in Stats -> GPU.
+        - Hardware is detected automatically for Intel and AMD CPUs and NVIDIA, AMD and Intel graphics. No setup, the overlay works the moment you start it.
+        - If your PC has more than one graphics card (like integrated + dedicated), pick which one to show - or show all of them - in Stats -> GPU.
         - Uncheck any stat in Stats to hide it from the overlay, as before.
-        - VRAM usage now also works on GPUs that only report used/total memory, not just utilization.
+        - Fixes since 1.4.0:
+          - GPU power draw now comes from the total board power sensor on every vendor.
+          - AMD Ryzen chips that report Tctl and Tdie separately show the real die temperature.
+          - VRAM is now also detected on Intel integrated graphics.
+          - The RAM readout now uses physical memory. It used to show virtual memory (page file included), which reads much higher.
+          - The GPU and CPU section switches now also switch off their power stats.
+          - Detection no longer depends on the order the monitor reports sensors in.
         - Existing configurations upgrade automatically; nothing to reconfigure.
 
         Pick the download that suits you:
