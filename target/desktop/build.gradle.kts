@@ -1,3 +1,4 @@
+import org.gradle.api.file.DuplicatesStrategy
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 val copyPresentMon = tasks.register<Copy>("copyPresentMon") {
@@ -15,6 +16,8 @@ val copyMonitorFiles = tasks.register<Copy>("copyMonitorFiles") {
 // the build fails loudly if it is missing, so a package is never shipped without it.
 val updaterDestination = layout.buildDirectory.dir("compose/binaries/main/app/htgmonitor/app/resources")
 val copyUpdater = tasks.register<Copy>("copyUpdater") {
+    // The native compiler writes the binary to both folders; the first one found is used.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from("../../HardwareMonitor/Updater/bin/Release/net8.0/win-x64/publish") { include("Updater.exe") }
     from("../../HardwareMonitor/Updater/bin/Release/net8.0/win-x64/native") { include("Updater.exe") }
     into(updaterDestination)
