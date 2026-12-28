@@ -8,7 +8,8 @@ object ProcessManager {
         HardwareMonitorProcessManager.start()
     }
 
+    /** Ends everything HTG Monitor started, including leftovers from earlier runs. */
     fun stop() {
-        HardwareMonitorProcessManager.stop()
+        HardwareMonitorProcessManager.stopEverything()
     }
 }

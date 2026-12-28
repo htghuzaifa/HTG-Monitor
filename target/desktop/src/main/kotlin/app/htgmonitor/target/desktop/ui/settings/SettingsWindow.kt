@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
@@ -17,9 +16,6 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
 import app.htgmonitor.core.os.PREFERENCE_START_MINIMIZED
 import app.htgmonitor.core.os.PreferencesRepository
-import com.github.kwhat.jnativehook.GlobalScreen
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import java.awt.GraphicsEnvironment
 import kotlin.math.min
 
@@ -27,7 +23,7 @@ import kotlin.math.min
 fun ApplicationScope.SettingsWindow(
     isDarkTheme: Boolean,
     getOverlayPosition: () -> IntOffset,
-    onApplicationExit: () -> Unit,
+    onQuitRequest: () -> Unit,
 ) {
     val maximumWindowBounds = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds.height }
     val minimumHeight = remember { min(800, maximumWindowBounds) }
@@ -45,48 +41,37 @@ fun ApplicationScope.SettingsWindow(
         icon = icon,
         visible = isVisible,
         title = "HTG Monitor",
-        resizable = true,
+        // The window has a fixed size; allowing a resize only produced a snap-back jitter.
+        resizable = false,
         undecorated = true,
         transparent = true,
     ) {
-        LaunchedEffect(state) {
-            snapshotFlow { state.size }
-                .onEach {
-                    var size = it
-                    if (it.width != 650.dp) {
-                        size = it.copy(width = 650.dp)
-                    }
-                    if (it.height < minimumHeight.dp || it.height > maximumWindowBounds.dp) {
-                        size = it.copy(height = minimumHeight.dp)
-                    }
-                    state.size = size
-                }
-                .launchIn(this)
+        // Coming back from the tray must put the window in front, not just make it visible somewhere behind.
+        LaunchedEffect(isVisible) {
+            if (isVisible) {
+                window.toFront()
+                window.requestFocus()
+            }
         }
 
         Settings(
             isDarkTheme = isDarkTheme,
             onCloseRequest = { isVisible = false },
             onMinimizeRequest = { state.isMinimized = true },
+            onQuitRequest = onQuitRequest,
             getOverlayPosition = getOverlayPosition,
-            onExitRequest = { exitApplication() }
         )
     }
 
     if (!isVisible) {
         Tray(
             icon = icon,
+            tooltip = "HTG Monitor",
             onAction = { isVisible = true },
             menu = {
-                Item("Quit", onClick = {
-                    try {
-                        GlobalScreen.unregisterNativeHook()
-                    } catch (e: Exception) {
-                    }
-                    onApplicationExit()
-                    exitApplication()
-                })
-            }
+                Item("Open HTG Monitor", onClick = { isVisible = true })
+                Item("Quit HTG Monitor", onClick = onQuitRequest)
+            },
         )
     }
 }

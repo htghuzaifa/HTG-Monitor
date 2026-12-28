@@ -39,7 +39,8 @@ import app.htgmonitor.target.desktop.ui.settings.SettingsEvent
 @Composable
 fun AppSettingsUi(
     overlaySettings: OverlaySettings,
-    onEvent: (SettingsEvent) -> Unit
+    onEvent: (SettingsEvent) -> Unit,
+    onQuitRequest: () -> Unit,
 ) = Column(
     modifier = Modifier.fillMaxSize().padding(top = 20.dp).verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -53,6 +54,16 @@ fun AppSettingsUi(
             borderlessCompatibilityCheckbox(overlaySettings, onEvent)
             ClearButton(label = "Clear app preferences", textColor = LocalColorScheme.current.text.heading) {
                 PreferencesRepository.clear()
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Quitting closes the overlay and stops every HTG Monitor process. Closing the window only hides it in the tray.",
+                    style = LocalTypography.current.labelS,
+                    color = LocalColorScheme.current.text.disabled,
+                )
+                ClearButton(label = "Quit HTG Monitor", textColor = LocalColorScheme.current.text.heading) {
+                    onQuitRequest()
+                }
             }
         }
     }

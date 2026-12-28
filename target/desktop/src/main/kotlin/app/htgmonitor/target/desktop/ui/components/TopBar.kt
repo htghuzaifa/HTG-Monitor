@@ -15,6 +15,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Minimize
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import app.htgmonitor.core.designsystem.LocalTypography
 internal fun TopBar(
     onCloseRequest: () -> Unit,
     onMinimizeRequest: () -> Unit,
+    onQuitRequest: () -> Unit,
 ) {
     val colorScheme = LocalColorScheme.current
     Row(
@@ -84,6 +86,24 @@ internal fun TopBar(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Close window to tray",
+                        tint = LocalColorScheme.current.icon.bolderActive,
+                    )
+                }
+            }
+
+            TooltipArea(
+                delayMillis = 0,
+                tooltip = {
+                    Text(
+                        text = "Quit HTG Monitor. Stops the overlay and every HTG Monitor process.",
+                        style = LocalTypography.current.labelM,
+                        color = LocalColorScheme.current.text.heading,
+                    )
+                }) {
+                IconButton(onClick = { onQuitRequest() }, modifier = Modifier.size(20.dp).clearAndSetSemantics { }) {
+                    Icon(
+                        imageVector = Icons.Rounded.PowerSettingsNew,
+                        contentDescription = "Quit HTG Monitor",
                         tint = LocalColorScheme.current.icon.bolderActive,
                     )
                 }

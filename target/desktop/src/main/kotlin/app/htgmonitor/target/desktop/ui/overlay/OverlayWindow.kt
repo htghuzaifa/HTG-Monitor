@@ -42,7 +42,8 @@ val positions = listOf(
 @Composable
 fun ApplicationScope.OverlayWindow(
     viewModel: OverlayViewModel = viewModel(ApplicationViewModelStoreOwner),
-    onPositionChanged: (IntOffset) -> Unit
+    onPositionChanged: (IntOffset) -> Unit,
+    onQuitRequest: () -> Unit,
 ) {
     val overlayState by viewModel.state.collectAsState(OverlayState())
 
@@ -73,7 +74,7 @@ fun ApplicationScope.OverlayWindow(
 
     Window(
         state = overlayWindowState,
-        onCloseRequest = { exitApplication() },
+        onCloseRequest = onQuitRequest,
         visible = isVisible,
         title = "HTG Monitor",
         resizable = false,

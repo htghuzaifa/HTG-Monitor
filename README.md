@@ -42,6 +42,10 @@ HTG Monitor (based on CleanMeter) is a gamer oriented clean statistics tracker, 
 - Sensors are read with LibreHardwareMonitorLib. A few anti-cheats (Riot Vanguard, FACEIT) block the kernel driver it needs while they run; temperatures are then simply empty. That is a block, not a ban.
 - If one specific game hides the overlay, **Settings → "Borderless mode for games that hide the overlay"** turns the old behaviour back on. It changes that game's window style, so leave it off otherwise.
 
+### Quitting
+- The power button in the title bar, **Settings → Quit HTG Monitor** and the tray menu's **Quit HTG Monitor** all do the same thing: they stop the monitor and the frame counter (including leftovers from an earlier run) and close the app completely.
+- The window's close button only hides it in the tray.
+
 ### Updates
 - **Settings → Check for updates** (or the update notice) downloads the newest GitHub release, verifies its checksum and installs it with one click, restarting HTG Monitor into the new version. Any older version can update this way.
 

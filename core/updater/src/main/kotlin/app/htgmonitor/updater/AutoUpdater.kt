@@ -24,7 +24,6 @@ import io.ktor.utils.io.core.isNotEmpty
 import io.ktor.utils.io.core.readBytes
 import java.awt.Desktop
 import java.io.File
-import java.nio.file.Path
 import kotlin.system.exitProcess
 
 sealed class UpdateState {
@@ -149,7 +148,9 @@ object AutoUpdater {
         val state = _state.value
         if (state !is UpdateState.Downloaded) return
 
-        val installDir = File(Path.of("").toAbsolutePath().toString())
+        // The folder the launcher runs from, whether that is "Program Files\htgmonitor" (installed)
+        // or a folder the portable zip was unpacked to; both share the same layout.
+        val installDir = ApplicationParams.installDirectory
         val updater = UpdatePackage.updaterExecutable(installDir)
         if (!updater.isFile) {
             openPackageForManualInstall(state.file)

@@ -82,14 +82,11 @@ jobs:
         @"
         HTG Monitor ${env:GITHUB_REF_NAME}
 
-        - Hardware is detected automatically for Intel and AMD CPUs and NVIDIA, AMD and Intel graphics. No setup, the overlay works the moment you start it.
-        - One-click updates: HTG Monitor finds the newest release on GitHub by itself, checks the download and installs it, restarting into the new version. Works from any older version.
-        - Safe mode is now the default: HTG Monitor never changes another program's window. The overlay still shows over windowed and borderless games. If one specific game hides it, turn on "Borderless mode for games that hide the overlay" in Settings.
-        - The Settings tab now shows just the GitHub repository, releases, website and an update button.
-        - No longer asks for the .NET runtime.
-        - Fixes since 1.4.1:
-          - The overlay no longer closes when a saved monitor is unplugged.
-          - The package now includes the license and attribution files.
+        - Quit now works everywhere and leaves nothing behind: a quit button in the title bar and in Settings, and a tray menu with "Open HTG Monitor" and "Quit HTG Monitor". Quitting stops the monitor and the frame counter, including copies left over from earlier runs.
+        - No more black console window while HTG Monitor runs.
+        - The settings window no longer jitters when its edge is dragged, and it opens in front when clicked in the tray.
+        - Updates install into the folder the app was started from, so the installed and the portable copy update the same way.
+        - Hardware is detected automatically, updates install with one click from any version, and safe mode (never touching another program's window) is the default.
         - Existing configurations upgrade automatically; nothing to reconfigure.
 
         Pick the download that suits you:

@@ -53,8 +53,8 @@ fun WindowScope.Settings(
     viewModel: SettingsViewModel = viewModel(),
     onCloseRequest: () -> Unit,
     onMinimizeRequest: () -> Unit,
+    onQuitRequest: () -> Unit,
     getOverlayPosition: () -> IntOffset,
-    onExitRequest: () -> Unit,
 ) = AppTheme(isDarkTheme) {
     val settingsState by viewModel.state.collectAsState(SettingsState())
 
@@ -68,7 +68,7 @@ fun WindowScope.Settings(
             .background(LocalColorScheme.current.background.surface, RoundedCornerShape(12.dp))
     ) {
         WindowDraggableArea {
-            TopBar(onCloseRequest = onCloseRequest, onMinimizeRequest = onMinimizeRequest)
+            TopBar(onCloseRequest = onCloseRequest, onMinimizeRequest = onMinimizeRequest, onQuitRequest = onQuitRequest)
         }
 
         var selectedTabIndex by remember { mutableStateOf(0) }
@@ -77,7 +77,7 @@ fun WindowScope.Settings(
             if (!settingsState.adminConsent) {
                 AdminConsent(
                     isDarkTheme = isDarkTheme,
-                    onDeny = onExitRequest,
+                    onDeny = onQuitRequest,
                     onAllow = {
                         viewModel.onEvent(SettingsEvent.ConsentGiven)
                     }
@@ -93,6 +93,7 @@ fun WindowScope.Settings(
                         settingsState = settingsState,
                         viewModel = viewModel,
                         getOverlayPosition = getOverlayPosition,
+                        onQuitRequest = onQuitRequest,
                     )
                 }
 
@@ -169,7 +170,8 @@ private fun TabContent(
     selectedTabIndex: Int,
     settingsState: SettingsState,
     viewModel: SettingsViewModel,
-    getOverlayPosition: () -> IntOffset
+    getOverlayPosition: () -> IntOffset,
+    onQuitRequest: () -> Unit,
 ) {
     when (selectedTabIndex) {
         0 -> StatsUi(
@@ -241,7 +243,7 @@ private fun TabContent(
             },
         )
 
-        2 -> AppSettingsUi(overlaySettings = settingsState.overlaySettings!!, onEvent = viewModel::onEvent)
+        2 -> AppSettingsUi(overlaySettings = settingsState.overlaySettings!!, onEvent = viewModel::onEvent, onQuitRequest = onQuitRequest)
         3 -> HelpSettingsUi(overlaySettings = settingsState.overlaySettings!!, onEvent = viewModel::onEvent, logSink = settingsState.logSink)
         else -> Unit
     }
